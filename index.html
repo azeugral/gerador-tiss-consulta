@@ -46,6 +46,13 @@
   .btn-lg{font-size:17px;padding:13px 22px}
   .btn-ghost{background:#fff;border-color:#c9d2dc;color:var(--ink)}
   .btn-ghost:hover{background:#f1f4f7}
+  .btn:disabled,.btn-ghost:disabled{opacity:.45;cursor:not-allowed;filter:none}
+  .pendencias{margin-top:12px;font-size:14px;background:#fff6e5;border:1px solid #f0c36d;border-radius:8px;padding:10px 12px}
+  .pendencias ul{margin:6px 0 0;padding-left:18px}
+  .pendencias a{color:#7a4a00}
+  .pendencias.ok{background:#eaf7ee;border-color:#9fd3ae;color:#1d6b35}
+  .foto-box.arrastando{background:#d9eef5;border-color:var(--brand)}
+  .foto-box.lendo .foto-btn{opacity:.6;pointer-events:none}
   .btn-danger{background:#fff;border-color:#f0c4bf;color:var(--err)}
   .btn-danger:hover{background:var(--err-soft)}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -217,7 +224,7 @@
     <p class="hint">Copie os dados da guia em papel. Normalmente só mudam: nº da guia, nome, carteirinha, data e tipo de consulta. O resto já vem preenchido (consulta 10101012, R$ 140,00).</p>
     <div class="foto-box" id="fotoBox">
       <div class="txt"><strong>📷 Preencher pelos arquivos da guia</strong>
-        <p>Pode mandar tudo junto: a foto da guia e os PDFs da Orizon (Guia de Remessa e Listagem de Contas). O site lê os arquivos, preenche o lote e as guias, e depois é só conferir os campos em amarelo. Foto: guia reta, bem iluminada, ocupando a tela toda. A foto não sai deste aparelho (precisa de internet só para baixar o leitor).</p></div>
+        <p>Pode mandar tudo junto: a foto da guia e os PDFs da Orizon (Guia de Remessa e Listagem de Contas). Pode também arrastar os arquivos para cá ou colar (Ctrl+V). O site lê tudo, preenche o médico, o lote e as guias, e depois é só conferir os campos em amarelo. Foto: guia reta, bem iluminada, ocupando a tela toda. A foto não sai deste aparelho (precisa de internet só para baixar o leitor).</p></div>
       <label class="foto-btn" for="fotoInput">📎 Escolher fotos e PDFs</label>
       <input type="file" id="fotoInput" accept="image/*,application/pdf" multiple>
       <div class="foto-status" id="fotoStatus"></div>
@@ -237,6 +244,7 @@
       <button class="btn btn-lg" id="gerar" type="button">Gerar arquivo .zip</button>
       <button class="btn-ghost" id="gerarXml" type="button">Baixar só o .xml</button>
     </div>
+    <div id="pendencias" class="pendencias" aria-live="polite"></div>
     <div id="resultado"></div>
   </section>
 
@@ -351,6 +359,7 @@ function load(){
 let saveTimer;
 function save(){
   localStorage.setItem(STORE, JSON.stringify(state));
+  if(typeof atualizarPronto === "function") atualizarPronto();
   const el = document.getElementById("savedMsg");
   el.textContent = "✓ salvo"; clearTimeout(saveTimer); saveTimer = setTimeout(()=>el.textContent="",1500);
 }
@@ -479,9 +488,16 @@ function validar(){
   if(!clean(m.codigo)) err("m_codigo","Informe o código do prestador na operadora.");
   if(!clean(m.cnes)) err("m_cnes","Informe o CNES (se não tiver, use 9999999).");
   if(!clean(m.crm)) err("m_crm","Informe o número no conselho (CRM).");
+  else if(!/^\d{1,15}$/.test(clean(m.crm))) err("m_crm","Número no conselho deve ter só números.");
+  if(clean(m.codigo) && !/^\d{1,14}$/.test(clean(m.codigo))) err("m_codigo","Código do prestador deve ter só números (até 14).");
+  if(clean(m.cnes) && !/^\d{7}$/.test(clean(m.cnes))) err("m_cnes","CNES deve ter 7 números (se não tiver, use 9999999).");
+  if(!UFS.some(u=>u[0]===m.uf)) err("m_uf","Escolha a UF do conselho.");
+  if(!["01","02","03","04","05","06","07","08","09","10"].includes(m.conselho)) err("m_conselho","Escolha o conselho profissional.");
   if(!CBOS.has(clean(m.cbo))) err("m_cbo","CBO inválido para o padrão TISS. Escolha um da lista.");
   if(!clean(state.lote)) err("l_lote","Informe o número do lote.");
+  else if(!/^\d{1,12}$/.test(clean(state.lote))) err("l_lote","O número do lote deve ter só números.");
   if(!clean(state.seq)) err("l_seq","Informe o sequencial da transação.");
+  else if(!/^\d{1,12}$/.test(clean(state.seq))) err("l_seq","O sequencial deve ter só números.");
   if(state.guias.length === 0) erros.push("Adicione pelo menos uma guia.");
   if(state.guias.length > 100) erros.push("Um lote pode ter no máximo 100 guias. Divida em dois lotes.");
   const hoje = new Date().toISOString().slice(0,10), vistos = {};
@@ -496,6 +512,13 @@ function validar(){
       if(anteriores[clean(g.numGuia)]) avisos.push(`Guia ${clean(g.numGuia)} já foi enviada no lote ${anteriores[clean(g.numGuia)]}. Confira se não é duplicada.`);
     }
     if(!clean(g.carteira)) err(k("carteira"), n+"informe o número da carteirinha.");
+    else if(!/^\d{1,20}$/.test(clean(g.carteira).replace(/\s/g,""))) err(k("carteira"), n+"a carteirinha deve ter só números.");
+    else if(m.ans === "005711" && clean(g.carteira).replace(/\s/g,"").length !== 15) avisos.push(`${n}a carteirinha tem ${clean(g.carteira).replace(/\s/g,"").length} números; a do Bradesco costuma ter 15.`);
+    if(!["1","2","3","4"].includes(g.tipoConsulta)) err(k("tipoConsulta"), n+"escolha o tipo de consulta.");
+    if(!["01","02","03","04","05"].includes(g.regime)) err(k("regime"), n+"escolha o regime de atendimento.");
+    if(!["0","1","2","9"].includes(g.acidente)) err(k("acidente"), n+"escolha a indicação de acidente.");
+    if(!["S","N"].includes(g.rn)) err(k("rn"), n+"informe se é atendimento a recém-nascido.");
+    if(!/^\d{2}$/.test(g.tabela || "")) err(k("tabela"), n+"escolha a tabela.");
     if(!g.data) err(k("data"), n+"informe a data do atendimento.");
     else if(g.data > hoje) err(k("data"), n+"a data do atendimento está no futuro.");
     if(!/^\d{1,10}$/.test(clean(g.codProc))) err(k("codProc"), n+"código do procedimento deve ter até 10 números.");
@@ -505,6 +528,24 @@ function validar(){
   });
   return {erros, avisos, campo};
 }
+// trava os botões de gerar enquanto faltar campo obrigatório e mostra a lista do que falta
+function atualizarPronto(){
+  const {erros, campo} = validar(), box = $("pendencias");
+  ["gerar","gerarXml"].forEach(id=>{ $(id).disabled = erros.length > 0; $(id).setAttribute("aria-disabled", erros.length > 0); });
+  if(!box) return;
+  if(!erros.length){ box.className = "pendencias ok"; box.innerHTML = "✓ Todos os campos obrigatórios estão preenchidos. Pode gerar."; return; }
+  const porMsg = Object.fromEntries(Object.entries(campo).map(([id,msg])=>[msg,id]));
+  box.className = "pendencias";
+  box.innerHTML = `<b>Para liberar o botão, falta:</b><ul>${erros.slice(0,12).map(msg=>{ const id = porMsg[msg];
+    return `<li>${id ? `<a href="#${id}" data-foco="${id}">${escHtml(msg)}</a>` : escHtml(msg)}</li>`; }).join("")}${erros.length>12?`<li>… e mais ${erros.length-12}</li>`:""}</ul>`;
+}
+document.addEventListener("click", e=>{
+  const a = e.target.closest("a[data-foco]"); if(!a) return;
+  e.preventDefault(); const el = $(a.dataset.foco); if(!el) return;
+  if(a.dataset.foco.startsWith("m_") && !state.medicoAberto){ state.medicoAberto = true; save(); renderMedico(); }
+  el.closest("details")?.setAttribute("open","");
+  marcarCampos(validar().campo); el.scrollIntoView({behavior:"smooth", block:"center"}); el.focus({preventScroll:true});
+});
 function marcarCampos(campo){
   document.querySelectorAll(".f").forEach(f=>{ f.classList.remove("bad"); const m=f.querySelector(".msg"); if(m) m.textContent=""; });
   Object.entries(campo).forEach(([id,msg])=>{
@@ -568,7 +609,7 @@ function guiaHTML(g,i){
 }
 function renderGuias(){
   $("guias").innerHTML = state.guias.map(guiaHTML).join(""); if(typeof addOnde==="function") addOnde($("guias"));
-  atualizarTotal();
+  atualizarTotal(); if(typeof atualizarPronto === "function") atualizarPronto();
 }
 function atualizarTotal(){
   $("qtd").textContent = state.guias.length;
@@ -693,9 +734,12 @@ async function obterWorker(){
 async function ocrDuplo(src){
   const w = await obterWorker(), base = prepararImagem(src);
   const a = await w.recognize(base);
+  ultimaLeitura = { canvas: base, words: a.data.words || [] };
+  // se a primeira leitura já trouxe os campos principais, não precisa ler de novo (economiza tempo no celular)
+  const x = extrairCampos(a.data.text);
+  if(x.numGuia && x.data && x.nome && x.carteira && (state.medico.ans !== "005711" || x.carteira.length === 15)) return [a.data.text];
   progresso("Lendo de novo com outro filtro…", 0);
   const b = await w.recognize(prepararImagem(src, 2.2, 140));
-  ultimaLeitura = { canvas: base, words: a.data.words || [] };
   return [a.data.text, b.data.text];
 }
 function prepararImagem(src, ganho=1.6, brilho=150){
@@ -780,14 +824,18 @@ function extrairCampos(bruto){
   r.tipoConsulta = T.search(/Tipo\s+de\s+Consulta/i) >= 0 && mT ? (mT[1] || mT[2]) : "";
   // código do procedimento: 8 dígitos começando com 1 (TUSS), de preferência depois de "Procedimento"
   const iProc = T.search(/C[oó]digo\s+do\s+Procedimento/i);
-  const mP = (iProc >= 0 ? T.slice(iProc) : T).match(/\b(1\d{7})\b/);
-  r.codProc = mP ? mP[1] : "";
+  // nunca confundir com a data do atendimento (15092026); códigos de consulta TUSS começam com 101
+  const datasDig = [...T.matchAll(/(\d{2})\s*[\/.-]\s*(\d{2})\s*[\/.,-]\s*(\d{4})/g)].map(m=>m[1]+m[2]+m[3]);
+  const candProc = [...(iProc >= 0 ? T.slice(iProc) : T).matchAll(/\b(1\d{7})\b/g)].map(m=>m[1]).filter(c=>!datasDig.includes(c));
+  r.codProc = candProc.find(c=>c.startsWith("101")) || candProc[0] || "";
   // valor: número com vírgula depois de "Valor do Procedimento" (muitas vezes é escrito à mão e não é lido)
   const iVal = T.search(/Valor\s+do\s+Procedimento/i);
   const mV = iVal >= 0 ? T.slice(iVal, iVal + 80).match(/(\d{1,5}[.,]\d{2})\b/) : null;
   r.valor = mV ? mV[1].replace(".", ",") : "";
   // dados do médico (só usados se ainda estiverem vazios)
-  r.m_codigo = soDig(achar(/na\s+Operadora[\s\S]{0,160}?\b(\d{6,14})\b/i));
+  r.m_codigo = soDig(achar(/na\s+Opera[a-z]{2,5}[\s\S]{0,160}?\b(\d{6,14})\b/i));
+  // linha "código | NOME DO CONTRATADO | CNES": o código é o número antes do nome
+  if(!r.m_codigo){ const mL = T.match(/\b(\d{5,14})[\s|\]\[]+[A-ZÀ-Ý][A-ZÀ-Ý ]{8,68}[A-ZÀ-Ý][\s|\]\[]+\d{7,8}\b/); if(mL) r.m_codigo = mL[1]; }
   // CNES: número de 7 dígitos depois do rótulo que não seja o código do prestador (que fica na mesma linha)
   const iCnes = T.search(/CNES/i);
   // na linha de valores o código vem à esquerda e o CNES à direita: pega o último número de 7 dígitos da linha
@@ -798,10 +846,45 @@ function extrairCampos(bruto){
   if(r.m_cbo && !CBOS.has(r.m_cbo)) r.m_cbo = "";
   const mAns = T.match(/Registro\s+ANS[\s\S]{0,20}?(\d{6})\b/i); r.m_ans = mAns ? mAns[1] : "";
   // nome do médico: começo da linha logo abaixo de "Profissional Executante"
-  const lin = t.split("\n"), iP = lin.findIndex(l=>/Profissional\s+Execut/i.test(l));
+  const lin = t.split("\n"), iP = lin.findIndex(l=>/Profissiona.?\s*Execut/i.test(l));
   const prox = iP >= 0 ? (lin.slice(iP+1).find(l=>l.trim()) || "") : "";
   const nomeMed = prox.trim().split(/\s{3,}|\|/)[0].replace(/[^A-Za-zÀ-ÿ ]/g,"").replace(/\s+/g," ").trim();
   r.m_nome = /^[A-Za-zÀ-ÿ]{2,}( [A-Za-zÀ-ÿ]{2,}){2,}$/.test(nomeMed) ? nomeMed.toUpperCase() : "";
+  // linha de valores do profissional: "Nome  CRM  76766  SP  225151" (conselho, número, UF e CBO de uma vez)
+  const CONS = {CRAS:"01",COREN:"02",CRF:"03",CRFA:"04",CREFITO:"05",CRM:"06",CRN:"07",CRO:"08",CRP:"09"};
+  const mProf = T.match(/\b(CRAS|COREN|CRFA|CREFITO|CRF|CRM|CRN|CRO|CRP)\b[^\w\n]{0,6}(\d{3,8})[^\w\n]{0,6}([A-Z]{2})\b[^\w\n]{0,6}(\d{6})\b/);
+  if(mProf){
+    r.m_conselho = CONS[mProf[1]]; r.m_crm = mProf[2];
+    const uf = UFS.find(u=>u[1]===mProf[3]); if(uf) r.m_uf = uf[0];
+    if(CBOS.has(mProf[4])) r.m_cbo = mProf[4];
+    const antes = (T.split("\n").find(l=>l.includes(mProf[0])) || "").split(mProf[1])[0].replace(/[^A-Za-zÀ-ÿ ]/g," ").replace(/\s+/g," ").trim();
+    if(!r.m_nome && /^[A-Za-zÀ-ÿ]{2,}( [A-Za-zÀ-ÿ]{2,}){2,}$/.test(antes)) r.m_nome = antes.toUpperCase();
+  }
+  // sem o nome do profissional: usa o nome do contratado (campo 10), entre o código e o CNES
+  if(!r.m_nome){ const mC = T.match(/\d{5,14}[\s|\]\[]+([A-ZÀ-Ý][A-ZÀ-Ý ]{8,68}[A-ZÀ-Ý])[\s|\]\[]+\d{7,8}\b/); if(mC) r.m_nome = mC[1].replace(/\s+/g," "); }
+  // atendimento a RN: S ou N sozinho na linha da carteirinha, depois do número
+  if(r.carteira){
+    const lc = t.split("\n").find(l=>soDig(l).includes(r.carteira));
+    if(lc){ const fim = lc.slice(lc.lastIndexOf(r.carteira.slice(-3)) + 3); const tk = fim.split(/[\s|\[\]>)(—–-]+/).filter(x=>/^[SN]$/.test(x)); if(tk.length) r.rn = tk.pop(); }
+  }
+  // regime de atendimento: "01" na linha abaixo do rótulo (o leitor às vezes troca 0 por o)
+  const iReg = lin.findIndex(l=>/Regime\s+de\s+Atend/i.test(l));
+  if(iReg >= 0){ const tk = (lin.slice(iReg+1).find(l=>l.trim()) || "").split(/[\s|\]\[]+/).filter(x=>/^[oO0][1-5]$/.test(x)); if(tk.length) r.regime = "0" + tk.pop().slice(1); }
+  // tipo de consulta logo depois da data: "15/09/2026  1|"
+  // (o número marcado vem logo antes do texto impresso "1-Primeira 2-Seguimento…")
+  if(!r.tipoConsulta){ const m = T.match(/\d{2}\/\d{2}\/\d{4}\s+[\[(]?\s*([1-4])\s*[\])|\]]?\s*-?\s*1\s*-\s*Prim/i) || T.match(/\d{2}\/\d{2}\/\d{4}\s+\[?\s*([1-4])\s*[|\]]/); if(m) r.tipoConsulta = m[1]; }
+  // código do procedimento com letras trocadas pelo leitor (1o1o1o12 -> 10101012)
+  if(!r.codProc){
+    const zona = iProc >= 0 ? T.slice(iProc) : T;
+    const tk = zona.split(/\s+/).map(x=>x.replace(/[^0-9oOlI]/g,"").replace(/[oO]/g,"0").replace(/[lI]/g,"1")).find(x=>/^1\d{7}$/.test(x) && !datasDig.includes(x));
+    if(tk) r.codProc = tk;
+  }
+  // observação: primeira linha com texto depois do rótulo
+  const iObs = lin.findIndex(l=>/Observa[cç][aã]o/i.test(l));
+  if(iObs >= 0){
+    const o = (lin.slice(iObs+1).find(l=>l.trim()) || "").replace(/[|]/g," ").replace(/\s+/g," ").trim();
+    if(/^[A-ZÀ-Ý0-9][A-ZÀ-Ý0-9 ()\/.,:-]{5,499}$/.test(o) && !/ASSINATURA/i.test(o)) r.obs = o;
+  }
   return r;
 }
 
@@ -844,7 +927,8 @@ function lerContas(texto){
   return r;
 }
 
-const ROTULOS = {numGuia:"Nº da guia", nome:"Nome", carteira:"Carteirinha", data:"Data", tipoConsulta:"Tipo de consulta", codProc:"Procedimento", valor:"Valor"};
+const ROTULOS = {numGuia:"Nº da guia", nome:"Nome", carteira:"Carteirinha", data:"Data", tipoConsulta:"Tipo de consulta", codProc:"Procedimento", valor:"Valor", rn:"Atendimento a RN", regime:"Regime", obs:"Observação"};
+const ROT_MED = {m_nome:"Nome do médico", m_codigo:"Código do prestador", m_cnes:"CNES", m_conselho:"Conselho", m_crm:"Nº no conselho", m_uf:"UF", m_cbo:"CBO", m_ans:"Registro ANS"};
 function aplicarLeitura(r){
   // mesma guia já na tela: atualiza; senão usa uma guia vazia; senão cria uma nova
   let i = r.numGuia ? state.guias.findIndex(g => clean(g.numGuia) === r.numGuia) : -1;
@@ -860,11 +944,16 @@ function aplicarLeitura(r){
 }
 function aplicarMedico(r){
   // médico: preenche só o que estiver vazio (não sobrescreve o que já foi salvo)
-  const medicoLido = [];
-  [["m_codigo","codigo"],["m_cnes","cnes"],["m_crm","crm"],["m_cbo","cbo"],["m_ans","ans"],["m_nome","nome"]].forEach(([k,mk])=>{
-    if(r[k] && !clean(state.medico[mk])){ state.medico[mk] = r[k]; $(k).value = r[k]; medicoLido.push(k); }
+  // conselho e UF têm valor padrão, então entram quando a guia diz outra coisa; os demais só se estiverem vazios.
+  // Se o que já está salvo for diferente do lido, avisa para conferir (não troca sozinho).
+  const medicoLido = [], diferentes = [];
+  [["m_codigo","codigo"],["m_cnes","cnes"],["m_crm","crm"],["m_cbo","cbo"],["m_ans","ans"],["m_nome","nome"],["m_conselho","conselho"],["m_uf","uf"]].forEach(([k,mk])=>{
+    if(!r[k]) return;
+    const atual = clean(state.medico[mk]), padrao = ["m_conselho","m_uf"].includes(k);
+    if(!atual || (padrao && atual !== r[k])){ state.medico[mk] = r[k]; $(k).value = r[k]; medicoLido.push(k); }
+    else if(!padrao && k !== "m_nome" && k !== "m_codigo" && semZeros(digits(atual)) !== semZeros(digits(r[k]))) diferentes.push(`${ROT_MED[k]}: salvo ${atual}, na guia ${r[k]}`);
   });
-  return medicoLido;
+  return {medicoLido, diferentes};
 }
 document.addEventListener("input", e=>{ const f = e.target.closest(".f.ocr"); if(f) f.classList.remove("ocr"); });
 
@@ -883,14 +972,29 @@ async function lerGuiaArquivo(file, aberto){
   return { r, previa };
 }
 
-$("fotoInput").addEventListener("change", async e=>{
-  const files = [...e.target.files]; e.target.value = "";
-  if(!files.length) return;
+$("fotoInput").addEventListener("change", e=>{ const files = [...e.target.files]; e.target.value = ""; processarArquivos(files); });
+const caixa = $("fotoBox");
+["dragenter","dragover"].forEach(ev=>caixa.addEventListener(ev, e=>{ e.preventDefault(); caixa.classList.add("arrastando"); }));
+["dragleave","drop"].forEach(ev=>caixa.addEventListener(ev, e=>{ e.preventDefault(); caixa.classList.remove("arrastando"); }));
+caixa.addEventListener("drop", e=>processarArquivos([...e.dataTransfer.files]));
+document.addEventListener("paste", e=>{
+  if(e.target.closest && e.target.closest("input,textarea")) return;
+  const files = [...(e.clipboardData?.files || [])]; if(files.length){ e.preventDefault(); processarArquivos(files); }
+});
+let lendo = false;
+async function processarArquivos(files){
+  files = files.filter(f=>/^image\/|pdf$/i.test(f.type) || /\.(pdf|jpe?g|png|webp|heic)$/i.test(f.name));
+  if(!files.length || lendo) return;
+  lendo = true; caixa.classList.add("lendo");
+  try{ await processar(files); } finally { lendo = false; caixa.classList.remove("lendo"); }
+}
+async function processar(files){
   window.__ultimoTextoLido = [];
   const fotos = [], contas = [], cards = [], problemas = [];
   let grd = null;
   for(const [n, file] of files.entries()){
     const pre = files.length > 1 ? `Arquivo ${n+1} de ${files.length}: ` : "";
+    if(/heic/i.test(file.type) || /\.heic$/i.test(file.name)){ problemas.push(`${escHtml(file.name)} (formato HEIC do iPhone: mande como JPG ou tire print da foto)`); continue; }
     try{
       const ehPDF = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
       let aberto = null;
@@ -935,8 +1039,9 @@ $("fotoInput").addEventListener("change", async e=>{
   const med = {...(fotos[0] || {})};
   const codigoOrizon = (grd && grd.codigo) || (contas.find(c=>c.codigo) || {}).codigo || "";
   if(codigoOrizon){ med.m_codigo = codigoOrizon; if(med.m_cnes === codigoOrizon) med.m_cnes = ""; }
-  const medicoLido = aplicarMedico(med);
+  const {medicoLido, diferentes} = aplicarMedico(med);
   const avisos = [];
+  if(diferentes.length) avisos.push(`Alguns dados do médico na guia são diferentes dos salvos. Confira no item 1: ${diferentes.map(escHtml).join("; ")}.`);
   if(codigoOrizon && clean(state.medico.codigo) && semZeros(digits(state.medico.codigo)) !== codigoOrizon)
     avisos.push(`O código do prestador salvo (${escHtml(state.medico.codigo)}) é diferente do que está no PDF da Orizon (${codigoOrizon}). Confira no item 1.`);
   const lote = (grd && grd.lote) || (contas.find(c=>c.remessa) || {}).remessa || "";
@@ -953,7 +1058,8 @@ $("fotoInput").addEventListener("change", async e=>{
   }
 
   save(); renderGuias(); renderMedico();
-  resultados.forEach(res=>res.lidos.forEach(k=>{ const el = $(`g${res.i}_${k}`); if(el) el.closest(".f").classList.add("ocr"); }));
+  resultados.forEach(res=>res.lidos.forEach(k=>{ const el = $(`g${res.i}_${k}`); if(el) el.closest(".f").classList.add("ocr");
+    if(["rn","regime","obs"].includes(k) && res.g[k] !== DEFAULT_GUIA[k]) el?.closest("details")?.setAttribute("open",""); }));
   medicoLido.forEach(k=>$(k).closest(".f").classList.add("ocr"));
   if(loteLido) ["l_lote","l_seq"].forEach(id=>$(id).closest(".f").classList.add("ocr"));
   if(medicoLido.length){ state.medicoAberto = true; renderMedico(); }
@@ -965,11 +1071,13 @@ $("fotoInput").addEventListener("change", async e=>{
       ${!res.g.valor ? `<div class="mini">Valor escrito à mão não foi lido. Mantive ${escHtml(state.guias[res.i].valor || "o padrão")}.</div>` : ""}</div>`).join("");
   fotoStatus(`<div class="lidos-arqs">${cards.map(c=>`<figure><img src="${c.previa}" alt=""><figcaption><b>${c.titulo}</b>${c.linhas.map(l=>`<br>${escHtml(l)}`).join("")}</figcaption></figure>`).join("")}</div>
     ${loteLido ? `<p style="margin:10px 0 4px"><b>Lote ${escHtml(state.lote)}</b> preenchido no item 2 (sequencial ${escHtml(state.seq)}).</p>` : ""}
+    ${medicoLido.length ? `<p style="margin:6px 0 4px">Dados do médico preenchidos no item 1: ${medicoLido.map(k=>ROT_MED[k]).join(", ")}.</p>` : ""}
     ${blocos ? `<p style="margin:10px 0 4px">${resultados.length} guia(s) preenchida(s). Confira os campos em amarelo com os papéis.</p>${blocos}` : ""}
     ${avisos.map(a=>`<div class="alert warn" style="margin-top:8px">${a}</div>`).join("")}
     ${problemas.length ? `<div class="alert err" style="margin-top:8px">Não foi possível ler: ${problemas.join(", ")}. Dá pra preencher à mão normalmente.</div>` : ""}`);
+  atualizarPronto();
   if(resultados.length) document.querySelector(`.guia[data-i="${resultados[0].i}"]`)?.scrollIntoView({behavior:"smooth", block:"start"});
-});
+}
 
 /* ===================== Onde fica cada campo na guia ===================== */
 const ONDE = {
@@ -1015,7 +1123,7 @@ function mapa(abrir){ painel.classList.toggle("aberto", abrir); painel.setAttrib
 $("abrirMapa").addEventListener("click", ()=>mapa(!painel.classList.contains("aberto")));
 $("fecharMapa").addEventListener("click", ()=>mapa(false));
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") mapa(false); });
-bindMedico(); renderGuias(); renderHistorico(); addOnde(document.getElementById("secMedico"));
+bindMedico(); renderGuias(); renderHistorico(); addOnde(document.getElementById("secMedico")); atualizarPronto();
 </script>
 </body>
 </html>
