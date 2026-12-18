@@ -81,7 +81,15 @@
   .foto-prev img{max-width:180px;max-height:140px;border-radius:6px;border:1px solid var(--line);background:#fff}
   .foto-prev ul{margin:0;padding-left:18px;font-size:13.5px}
   .ocr input,.ocr select,.ocr textarea{background:#fff8db;border-color:#e6b800}
-  .ocr label::after{content:" · lido da foto, confira";color:#8a5a00;font-weight:600}
+  .ocr label::after{content:" · lido do arquivo, confira";color:#8a5a00;font-weight:600}
+  .lidos-arqs{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .lidos-arqs figure{margin:0;display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;flex:1 1 220px;max-width:340px}
+  .lidos-arqs img{width:72px;max-height:96px;object-fit:contain;border-radius:4px;border:1px solid var(--line);background:#fff}
+  .lidos-arqs figcaption{font-size:13px;line-height:1.4}
+  .lido-guia{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px}
+  .lido-guia ul{margin:4px 0 0;padding-left:18px;font-size:13.5px}
+  .lido-guia .alert{margin-top:6px}
+  .lido-guia .mini{font-size:13px;color:var(--muted);margin-top:4px}
   @media (max-width:700px){ .foto-btn{width:100%;justify-content:center} }
 
   /* ===== Painel lateral do mapa ===== */
@@ -208,10 +216,10 @@
     <h2><span class="num">3</span> Guias de consulta</h2>
     <p class="hint">Copie os dados da guia em papel. Normalmente só mudam: nº da guia, nome, carteirinha, data e tipo de consulta. O resto já vem preenchido (consulta 10101012, R$ 140,00).</p>
     <div class="foto-box" id="fotoBox">
-      <div class="txt"><strong>📷 Preencher pela foto ou PDF da guia</strong>
-        <p>Tire uma foto da guia reta, bem iluminada e ocupando a tela toda. O site lê os campos e preenche a guia; depois é só conferir os campos em amarelo. A foto não sai deste aparelho (precisa de internet só para baixar o leitor).</p></div>
-      <label class="foto-btn" for="fotoInput">📷 Escolher foto ou PDF</label>
-      <input type="file" id="fotoInput" accept="image/*,application/pdf">
+      <div class="txt"><strong>📷 Preencher pelos arquivos da guia</strong>
+        <p>Pode mandar tudo junto: a foto da guia e os PDFs da Orizon (Guia de Remessa e Listagem de Contas). O site lê os arquivos, preenche o lote e as guias, e depois é só conferir os campos em amarelo. Foto: guia reta, bem iluminada, ocupando a tela toda. A foto não sai deste aparelho (precisa de internet só para baixar o leitor).</p></div>
+      <label class="foto-btn" for="fotoInput">📎 Escolher fotos e PDFs</label>
+      <input type="file" id="fotoInput" accept="image/*,application/pdf" multiple>
       <div class="foto-status" id="fotoStatus"></div>
     </div>
     <div id="guias"></div>
@@ -707,8 +715,7 @@ function prepararImagem(src, ganho=1.6, brilho=150){
 function abrirImagem(file){
   return new Promise((ok,erro)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>erro(new Error("imagem inválida")); im.src=URL.createObjectURL(file); });
 }
-async function lerPDF(file){
-  progresso("Abrindo o PDF…", null);
+async function abrirPDF(file){
   const pdfjs = await import(LIB_PDF);
   pdfjs.GlobalWorkerOptions.workerSrc = LIB_PDF_WORKER;
   const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
@@ -718,10 +725,17 @@ async function lerPDF(file){
   const linhas = {};
   tc.items.forEach(it=>{ const y = Math.round(it.transform[5]/4); (linhas[y] = linhas[y] || []).push(it); });
   const texto = Object.keys(linhas).sort((a,b)=>b-a).map(y=>linhas[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(" ")).join("\n");
-  const vp = page.getViewport({ scale: 2.5 }), c = document.createElement("canvas");
+  return { page, texto };
+}
+async function renderPDF(page, scale){
+  const vp = page.getViewport({ scale }), c = document.createElement("canvas");
   c.width = vp.width; c.height = vp.height;
   await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
-  if(texto.replace(/\s/g,"").length > 80) return { textos: [texto], previa: c.toDataURL("image/jpeg", .7) };
+  return c;
+}
+async function lerPDF(aberto){
+  const c = await renderPDF(aberto.page, 2.5);
+  if(aberto.texto.replace(/\s/g,"").length > 80) return { textos: [aberto.texto], previa: c.toDataURL("image/jpeg", .7) };
   return { textos: await ocrDuplo(c), previa: c.toDataURL("image/jpeg", .7) };
 }
 async function lerImagem(file){
@@ -745,7 +759,7 @@ function extrairCampos(bruto){
   // nome: linha em maiúsculas depois de "Nome" (bloco do beneficiário)
   const iNome = T.search(/\b7\s*[-–.]?\s*Nome\b/i);
   const trechoNome = iNome >= 0 ? T.slice(iNome) : T.slice(Math.max(0, T.search(/Benefici/i)));
-  const mNome = trechoNome.match(/Nome\s*\n?\s*([A-ZÀ-Ý][A-ZÀ-Ý'´` ]{4,69}[A-ZÀ-Ý])/);
+  const mNome = trechoNome.match(/Nome[^A-Za-zÀ-ÿ\n]{0,40}\n?[^A-Za-zÀ-ÿ\n]{0,10}([A-ZÀ-Ý][A-ZÀ-Ý'´` ]{4,69}[A-ZÀ-Ý])/);
   r.nome = mNome ? mNome[1].replace(/\s+/g," ").trim() : "";
   if(!r.nome){
     // sem o rótulo: pega a linha só com letras maiúsculas (2+ palavras) entre "Beneficiário" e "Contratado"
@@ -774,7 +788,11 @@ function extrairCampos(bruto){
   r.valor = mV ? mV[1].replace(".", ",") : "";
   // dados do médico (só usados se ainda estiverem vazios)
   r.m_codigo = soDig(achar(/na\s+Operadora[\s\S]{0,160}?\b(\d{6,14})\b/i));
-  r.m_cnes = soDig(achar(/CNES[\s\S]{0,160}?\b(\d{7})\b/i));
+  // CNES: número de 7 dígitos depois do rótulo que não seja o código do prestador (que fica na mesma linha)
+  const iCnes = T.search(/CNES/i);
+  // na linha de valores o código vem à esquerda e o CNES à direita: pega o último número de 7 dígitos da linha
+  const linCnes = iCnes >= 0 ? (T.slice(iCnes, iCnes + 400).split("\n").find(l => /\b\d{7}\b/.test(l)) || "") : "";
+  r.m_cnes = (linCnes.match(/\b\d{7}\b/g) || []).filter(n => n !== r.m_codigo).pop() || "";
   r.m_crm = soDig(achar(/CRM[a-z]?\W{0,25}(\d{4,7})\b/i));
   r.m_cbo = (T.match(/\b(22\d{4}|223\d{3}|225\d{3})\b/) || [])[1] || "";
   if(r.m_cbo && !CBOS.has(r.m_cbo)) r.m_cbo = "";
@@ -787,10 +805,50 @@ function extrairCampos(bruto){
   return r;
 }
 
+/* ===================== Documentos da Orizon (texto do PDF, leitura exata) ===================== */
+const semZeros = s => String(s||"").replace(/^0+(?=\d)/,"");
+function tipoDocumento(texto){
+  if(/Guia\s+de\s+Remessa/i.test(texto)) return "grd";
+  if(/Listagem\s+de\s+Contas/i.test(texto)) return "contas";
+  return "guia";
+}
+function lerGRD(texto){
+  const T = texto.replace(/[ \t]+/g," "), r = {};
+  const mP = T.match(/\b(\d{9,15})_(\d+)\s+(\d{1,9})\b/);
+  if(mP){ r.protocolo = `${mP[1]}_${mP[2]}`; r.lote = mP[3]; }
+  if(!r.lote){ const m = T.match(/N[ºo°.]*\s*do\s*Lote[\s\S]{0,120}?\b(\d{1,9})\b/i); if(m) r.lote = m[1]; }
+  const mF = T.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2}(?::\d{2})?)/); if(mF) r.fechamento = `${mF[1]} ${mF[2]}`;
+  const mV = T.match(/R\$\s*([\d.]+,\d{2})/); if(mV) r.valor = mV[1];
+  const mC = T.match(/\b\d\.\d{2}\.\d{2}\s+(\d{11,14})\s+(\d{4,14})\b/);
+  if(mC){ r.cnpj = mC[1]; r.codigo = semZeros(mC[2]); }
+  const mT = T.match(/(\d{2}:\d{2}:\d{2})\s+(\d{1,4})\s+R\$/); if(mT) r.total = Number(mT[2]);
+  r.guias = [...T.matchAll(/\b(\d{6,20})\/(\d{6,20})\b/g)].map(m=>m[1]);
+  return r;
+}
+function lerContas(texto){
+  const T = texto.replace(/[ \t]+/g," "), r = {};
+  const pega = re => { const m = T.match(re); return m ? m[1] : ""; };
+  r.remessa = pega(/Remessa:?\s*(\d{1,9})\b/i);
+  r.loteOrizon = pega(/\bLote:?\s*(\d{6,15})\b/i);
+  r.codigo = semZeros(pega(/C[oó]d\.?\s*Prestador:?\s*(\d{4,14})/i));
+  r.linhas = [];
+  const re = /\b(\d{6,20})\s+(?:([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ .']*?)\s+)?(\d{11,20})\s+(\d{2})\/(\d{2})\/(\d{4})\s+([\d.]+,\d{2})/g;
+  const achados = [...T.matchAll(re)];
+  achados.forEach((m, k)=>{
+    const fim = k+1 < achados.length ? achados[k+1].index : T.length;
+    const resto = T.slice(m.index + m[0].length, fim);
+    const mP = resto.match(/\b(\d{8,10})\s+([\d.]+,\d{2})/);
+    r.linhas.push({ numGuia:m[1], nome:(m[2]||"").trim().toUpperCase(), carteira:m[3], data:`${m[6]}-${m[5]}-${m[4]}`,
+      valor:m[7].replace(/\./g,""), codProc: mP ? mP[1] : "" });
+  });
+  return r;
+}
+
 const ROTULOS = {numGuia:"Nº da guia", nome:"Nome", carteira:"Carteirinha", data:"Data", tipoConsulta:"Tipo de consulta", codProc:"Procedimento", valor:"Valor"};
 function aplicarLeitura(r){
-  // usa a guia atual se ainda estiver vazia; senão cria uma nova
-  let i = state.guias.findIndex(g => !clean(g.numGuia) && !clean(g.carteira));
+  // mesma guia já na tela: atualiza; senão usa uma guia vazia; senão cria uma nova
+  let i = r.numGuia ? state.guias.findIndex(g => clean(g.numGuia) === r.numGuia) : -1;
+  if(i < 0) i = state.guias.findIndex(g => !clean(g.numGuia) && !clean(g.carteira));
   if(i < 0){ const last = state.guias[state.guias.length-1] || DEFAULT_GUIA; state.guias.push({...DEFAULT_GUIA, codProc:last.codProc, valor:last.valor, obs:last.obs}); i = state.guias.length-1; }
   const g = state.guias[i], lidos = [], faltou = [];
   Object.keys(ROTULOS).forEach(k=>{
@@ -798,48 +856,119 @@ function aplicarLeitura(r){
     if(r[k]){ g[k] = r[k]; lidos.push(k); }
     else if(["numGuia","carteira","data"].includes(k)) faltou.push(ROTULOS[k]);
   });
-  // médico: preenche só o que estiver vazio (não sobrescreve o que ela já salvou)
+  return {i, lidos, faltou};
+}
+function aplicarMedico(r){
+  // médico: preenche só o que estiver vazio (não sobrescreve o que já foi salvo)
   const medicoLido = [];
-  [["m_codigo","codigo"],["m_cbo","cbo"],["m_ans","ans"],["m_nome","nome"]].forEach(([k,mk])=>{
+  [["m_codigo","codigo"],["m_cnes","cnes"],["m_crm","crm"],["m_cbo","cbo"],["m_ans","ans"],["m_nome","nome"]].forEach(([k,mk])=>{
     if(r[k] && !clean(state.medico[mk])){ state.medico[mk] = r[k]; $(k).value = r[k]; medicoLido.push(k); }
   });
-  save(); renderGuias(); renderMedico();
-  lidos.forEach(k=>{ const el = $(`g${i}_${k}`); if(el) el.closest(".f").classList.add("ocr"); });
-  medicoLido.forEach(k=>$(k).closest(".f").classList.add("ocr"));
-  if(medicoLido.length){ state.medicoAberto = true; renderMedico(); }
-  return {i, lidos, faltou, medicoLido};
+  return medicoLido;
 }
 document.addEventListener("input", e=>{ const f = e.target.closest(".f.ocr"); if(f) f.classList.remove("ocr"); });
 
-$("fotoInput").addEventListener("change", async e=>{
-  const file = e.target.files[0]; e.target.value = "";
-  if(!file) return;
-  const ehPDF = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
-  try{
-    ultimaLeitura = null;
-    const {textos, previa} = ehPDF ? await lerPDF(file) : await lerImagem(file);
-    window.__ultimoTextoLido = textos;
-    const lidos = textos.map(extrairCampos), r = {};
-    Object.keys(lidos[0]).forEach(k=>{ r[k] = (lidos.find(x=>x[k] && (k!=="carteira" || x[k].length>=12)) || lidos.find(x=>x[k]) || {})[k] || ""; });
-    if(!ehPDF || ultimaLeitura){
-      for(const k of Object.keys(RELEITURA)){
-        const bad = !r[k] || (k==="carteira" && state.medico.ans==="005711" && r[k].length!==15) || k==="nome";
-        if(bad){ progresso("Conferindo campos que ficaram em dúvida…", null); const v = await relerCampo(k); if(v && (k!=="nome" || v.length >= (r[k]||"").length)) r[k] = v; }
-      }
+async function lerGuiaArquivo(file, aberto){
+  ultimaLeitura = null;
+  const {textos, previa} = aberto ? await lerPDF(aberto) : await lerImagem(file);
+  (window.__ultimoTextoLido = window.__ultimoTextoLido || []).push(textos);
+  const lidos = textos.map(extrairCampos), r = {};
+  Object.keys(lidos[0]).forEach(k=>{ r[k] = (lidos.find(x=>x[k] && (k!=="carteira" || x[k].length>=12)) || lidos.find(x=>x[k]) || {})[k] || ""; });
+  if(!aberto || ultimaLeitura){
+    for(const k of Object.keys(RELEITURA)){
+      const bad = !r[k] || (k==="carteira" && state.medico.ans==="005711" && r[k].length!==15) || k==="nome";
+      if(bad){ progresso("Conferindo campos que ficaram em dúvida…", null); const v = await relerCampo(k); if(v && (k!=="nome" || v.length >= (r[k]||"").length)) r[k] = v; }
     }
-    const res = aplicarLeitura(r);
-    const itens = res.lidos.map(k=>`<li><b>${ROTULOS[k]}:</b> ${escHtml(k==="data" ? r[k].split("-").reverse().join("/") : r[k])}</li>`).join("");
-    fotoStatus(`<div class="foto-prev"><img src="${previa}" alt="Guia lida">
-      <div><b>Guia ${res.i+1} preenchida.</b> Confira os campos em amarelo com a guia em papel.
-      <ul>${itens || "<li>Nenhum campo reconhecido.</li>"}</ul>
-      ${res.faltou.length ? `<div class="alert warn" style="margin-top:8px">Não consegui ler: ${res.faltou.join(", ")}. Digite à mão ou tente outra foto mais nítida.</div>` : ""}
-      ${!r.valor ? `<div style="font-size:13px;color:var(--muted);margin-top:4px">O valor é escrito à mão e quase nunca é lido. Mantive ${escHtml(state.guias[res.i].valor || "o padrão")}.</div>` : ""}
-      </div></div>`);
-    document.querySelector(`.guia[data-i="${res.i}"]`)?.scrollIntoView({behavior:"smooth", block:"start"});
-  }catch(err){
-    console.error(err);
-    fotoStatus(`<div class="alert err">Não foi possível ler o arquivo${/internet/.test(err.message) ? ": sem conexão com a internet para baixar o leitor" : ""}. Você pode preencher à mão normalmente.</div>`);
   }
+  return { r, previa };
+}
+
+$("fotoInput").addEventListener("change", async e=>{
+  const files = [...e.target.files]; e.target.value = "";
+  if(!files.length) return;
+  window.__ultimoTextoLido = [];
+  const fotos = [], contas = [], cards = [], problemas = [];
+  let grd = null;
+  for(const [n, file] of files.entries()){
+    const pre = files.length > 1 ? `Arquivo ${n+1} de ${files.length}: ` : "";
+    try{
+      const ehPDF = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+      let aberto = null;
+      if(ehPDF){
+        progresso(pre + "abrindo o PDF…", null);
+        aberto = await abrirPDF(file);
+        const tipo = tipoDocumento(aberto.texto);
+        if(tipo !== "guia"){
+          const previa = (await renderPDF(aberto.page, .6)).toDataURL("image/jpeg", .7);
+          if(tipo === "grd"){ grd = lerGRD(aberto.texto); cards.push({previa, titulo:"Guia de Remessa (GRD)", linhas:[grd.lote && `Lote ${grd.lote}`, grd.protocolo && `Protocolo ${grd.protocolo}`, grd.valor && `R$ ${grd.valor}`].filter(Boolean)}); }
+          else { const c = lerContas(aberto.texto); contas.push(c); cards.push({previa, titulo:"Listagem de Contas", linhas:[c.remessa && `Remessa ${c.remessa}`, `${c.linhas.length} guia(s)`]}); }
+          continue;
+        }
+      }
+      progresso(pre + "lendo a guia…", null);
+      const {r, previa} = await lerGuiaArquivo(file, aberto);
+      fotos.push(r); cards.push({previa, titulo:"Guia de consulta", linhas:[r.numGuia ? `Nº ${r.numGuia}` : "nº não lido", r.nome].filter(Boolean)});
+    }catch(err){
+      console.error(err);
+      problemas.push(`${escHtml(file.name)}${/internet/.test(err.message) ? " (sem internet para baixar o leitor)" : ""}`);
+    }
+  }
+
+  // junta tudo por nº da guia: a listagem da Orizon é texto exato, então manda nos campos que ela traz;
+  // a foto completa o resto (nome, tipo de consulta).
+  const linhas = contas.flatMap(c=>c.linhas), usadas = new Set(), guias = [];
+  fotos.forEach(f=>{
+    let L = linhas.find(l=>!usadas.has(l) && l.numGuia === f.numGuia) || linhas.find(l=>!usadas.has(l) && f.carteira && l.carteira === f.carteira);
+    const livres = linhas.filter(l=>!usadas.has(l));
+    if(!L && livres.length === 1 && fotos.length === 1) L = livres[0];
+    if(L) usadas.add(L);
+    const g = {...f};
+    if(L) ["numGuia","carteira","data","valor","codProc"].forEach(k=>{ if(L[k]) g[k] = L[k]; });
+    if(L && L.nome && !g.nome) g.nome = L.nome;
+    guias.push(g);
+  });
+  linhas.filter(l=>!usadas.has(l)).forEach(l=>guias.push({...l}));
+  if(grd) grd.guias.filter(n=>!guias.some(g=>g.numGuia === n)).forEach(n=>guias.push({numGuia:n}));
+
+  const resultados = guias.map(g=>({g, ...aplicarLeitura(g)}));
+  // médico e lote
+  const med = {...(fotos[0] || {})};
+  const codigoOrizon = (grd && grd.codigo) || (contas.find(c=>c.codigo) || {}).codigo || "";
+  if(codigoOrizon){ med.m_codigo = codigoOrizon; if(med.m_cnes === codigoOrizon) med.m_cnes = ""; }
+  const medicoLido = aplicarMedico(med);
+  const avisos = [];
+  if(codigoOrizon && clean(state.medico.codigo) && semZeros(digits(state.medico.codigo)) !== codigoOrizon)
+    avisos.push(`O código do prestador salvo (${escHtml(state.medico.codigo)}) é diferente do que está no PDF da Orizon (${codigoOrizon}). Confira no item 1.`);
+  const lote = (grd && grd.lote) || (contas.find(c=>c.remessa) || {}).remessa || "";
+  let loteLido = false;
+  if(lote){
+    if(!clean(state.seq) || digits(state.seq) === digits(state.lote)) state.seq = lote;
+    state.lote = lote; $("l_lote").value = state.lote; $("l_seq").value = state.seq; loteLido = true;
+  }
+  if(grd && grd.protocolo) avisos.push(`Este lote já foi enviado à Orizon (protocolo ${escHtml(grd.protocolo)}${grd.fechamento ? `, em ${escHtml(grd.fechamento)}` : ""}). Mandar as mesmas guias de novo pode ser recusado como duplicado.`);
+  if(grd && grd.total && grd.total !== guias.length) avisos.push(`A Guia de Remessa fala em ${grd.total} guia(s), mas encontrei ${guias.length}.`);
+  if(grd && grd.valor){
+    const soma = guias.reduce((s,g)=>s + (parseValor(g.valor || state.guias[0]?.valor) || 0), 0), v = parseValor(grd.valor);
+    if(Math.abs(soma - v) > 0.004) avisos.push(`O valor do lote na Guia de Remessa é R$ ${escHtml(grd.valor)}, mas a soma das guias dá ${brl(soma)}.`);
+  }
+
+  save(); renderGuias(); renderMedico();
+  resultados.forEach(res=>res.lidos.forEach(k=>{ const el = $(`g${res.i}_${k}`); if(el) el.closest(".f").classList.add("ocr"); }));
+  medicoLido.forEach(k=>$(k).closest(".f").classList.add("ocr"));
+  if(loteLido) ["l_lote","l_seq"].forEach(id=>$(id).closest(".f").classList.add("ocr"));
+  if(medicoLido.length){ state.medicoAberto = true; renderMedico(); }
+
+  const fmt = (k,v) => k==="data" ? v.split("-").reverse().join("/") : v;
+  const blocos = resultados.map(res=>`<div class="lido-guia"><b>Guia ${res.i+1}${res.g.numGuia ? ` · nº ${escHtml(res.g.numGuia)}` : ""}</b>
+      <ul>${res.lidos.filter(k=>k!=="numGuia").map(k=>`<li><b>${ROTULOS[k]}:</b> ${escHtml(fmt(k, res.g[k]))}</li>`).join("") || "<li>Nenhum campo reconhecido.</li>"}</ul>
+      ${res.faltou.length ? `<div class="alert warn">Não consegui ler: ${res.faltou.join(", ")}. Digite à mão ou mande outra foto mais nítida.</div>` : ""}
+      ${!res.g.valor ? `<div class="mini">Valor escrito à mão não foi lido. Mantive ${escHtml(state.guias[res.i].valor || "o padrão")}.</div>` : ""}</div>`).join("");
+  fotoStatus(`<div class="lidos-arqs">${cards.map(c=>`<figure><img src="${c.previa}" alt=""><figcaption><b>${c.titulo}</b>${c.linhas.map(l=>`<br>${escHtml(l)}`).join("")}</figcaption></figure>`).join("")}</div>
+    ${loteLido ? `<p style="margin:10px 0 4px"><b>Lote ${escHtml(state.lote)}</b> preenchido no item 2 (sequencial ${escHtml(state.seq)}).</p>` : ""}
+    ${blocos ? `<p style="margin:10px 0 4px">${resultados.length} guia(s) preenchida(s). Confira os campos em amarelo com os papéis.</p>${blocos}` : ""}
+    ${avisos.map(a=>`<div class="alert warn" style="margin-top:8px">${a}</div>`).join("")}
+    ${problemas.length ? `<div class="alert err" style="margin-top:8px">Não foi possível ler: ${problemas.join(", ")}. Dá pra preencher à mão normalmente.</div>` : ""}`);
+  if(resultados.length) document.querySelector(`.guia[data-i="${resultados[0].i}"]`)?.scrollIntoView({behavior:"smooth", block:"start"});
 });
 
 /* ===================== Onde fica cada campo na guia ===================== */
