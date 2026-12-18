@@ -66,6 +66,36 @@
   .collapsed .medico-resumo{display:block}
   code{background:#eef2f5;padding:1px 5px;border-radius:4px;font-size:13px}
 
+
+  /* ===== Leitura da foto ===== */
+  .foto-box{border:2px dashed #9cc7d6;background:var(--brand-soft);border-radius:12px;padding:14px;margin:0 0 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .foto-box .txt{flex:1 1 240px}
+  .foto-box strong{display:block;font-size:16px;margin-bottom:2px}
+  .foto-box p{margin:0;font-size:13.5px;color:var(--muted)}
+  .foto-box input[type=file]{display:none}
+  .foto-btn{background:var(--brand);color:#fff;font-weight:600;border-radius:8px;padding:12px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:48px}
+  .foto-btn:hover{filter:brightness(1.07)}
+  .foto-status{flex-basis:100%;font-size:14px}
+  .foto-status progress{width:100%;height:10px;accent-color:var(--brand)}
+  .foto-prev{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;flex-basis:100%}
+  .foto-prev img{max-width:180px;max-height:140px;border-radius:6px;border:1px solid var(--line);background:#fff}
+  .foto-prev ul{margin:0;padding-left:18px;font-size:13.5px}
+  .ocr input,.ocr select,.ocr textarea{background:#fff8db;border-color:#e6b800}
+  .ocr label::after{content:" · lido da foto, confira";color:#8a5a00;font-weight:600}
+  @media (max-width:700px){ .foto-btn{width:100%;justify-content:center} }
+
+  /* ===== Painel lateral do mapa ===== */
+  .mapa-fab{position:fixed;right:16px;bottom:16px;z-index:40;background:#fff;color:var(--brand);border:1.5px solid var(--brand);border-radius:999px;padding:10px 16px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.15);min-height:44px}
+  .mapa-fab:hover{background:var(--brand-soft)}
+  .mapa-painel{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);z-index:50;box-shadow:-6px 0 24px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}
+  .mapa-painel.aberto{transform:none}
+  .mapa-topo{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--brand);color:#fff}
+  .mapa-topo h2{margin:0;font-size:16px;flex:1}
+  .mapa-topo button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);min-height:40px}
+  .mapa-corpo{overflow-y:auto;padding:12px 14px 30px;-webkit-overflow-scrolling:touch}
+  .mapa-painel .mapa-wrap{border:0;background:none;padding:0;margin:0}
+  @media (prefers-reduced-motion:reduce){.mapa-painel{transition:none}}
+  @media (max-width:700px){ .mapa-fab{right:10px;bottom:10px;padding:9px 13px} }
   /* ===== Mapa da guia em papel ===== */
   .mapa-wrap{margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;padding:10px 12px}
   .mapa-wrap > summary{font-size:15px;padding:4px 0}
@@ -101,7 +131,7 @@
     header{padding:16px 14px}
     header h1{font-size:19px;line-height:1.25}
     header p{font-size:12.5px}
-    main{padding:12px 10px 40px}
+    main{padding:12px 10px 90px}
     .steps{flex-direction:column;gap:6px;margin-bottom:12px}
     .steps li{flex:none;padding:8px 10px}
     section.card{padding:14px 12px;margin-bottom:12px}
@@ -146,7 +176,7 @@
     <p class="hint">Preencha uma vez: ficam salvos só neste navegador, nada é enviado para a internet. <a href="#" id="toggleMedico">Editar</a></p>
     <p class="medico-resumo" id="medicoResumo"></p>
     <div class="grid">
-      <div class="f s12"><p class="hint" style="margin:0">Esses dados estão nos quadros <b>azuis</b> do mapa da seção 3 (campos 1, 9, 11 e 12 a 16 da guia).</p></div>
+      <div class="f s12"><p class="hint" style="margin:0">Esses dados estão nos campos 1, 9, 11 e 12 a 16 da guia. Para ver onde fica cada um, use o botão <b>📍 Onde achar na guia</b>, no canto da tela.</p></div>
       <div class="f s8"><label for="m_nome">Nome do médico</label><input id="m_nome" maxlength="70"></div>
       <div class="f"><label for="m_ans">Registro ANS da operadora</label><input id="m_ans" maxlength="6" inputmode="numeric" placeholder="005711 = Bradesco"></div>
       <div class="f"><label for="m_codigo">Código do prestador na operadora</label><input id="m_codigo" maxlength="14"></div>
@@ -177,8 +207,43 @@
   <section class="card">
     <h2><span class="num">3</span> Guias de consulta</h2>
     <p class="hint">Copie os dados da guia em papel. Normalmente só mudam: nº da guia, nome, carteirinha, data e tipo de consulta. O resto já vem preenchido (consulta 10101012, R$ 140,00).</p>
-    <details class="mapa-wrap" id="mapa" open>
-      <summary>📍 Onde encontrar cada dado na guia em papel</summary>
+    <div class="foto-box" id="fotoBox">
+      <div class="txt"><strong>📷 Preencher pela foto ou PDF da guia</strong>
+        <p>Tire uma foto da guia reta, bem iluminada e ocupando a tela toda. O site lê os campos e preenche a guia; depois é só conferir os campos em amarelo. A foto não sai deste aparelho (precisa de internet só para baixar o leitor).</p></div>
+      <label class="foto-btn" for="fotoInput">📷 Escolher foto ou PDF</label>
+      <input type="file" id="fotoInput" accept="image/*,application/pdf">
+      <div class="foto-status" id="fotoStatus"></div>
+    </div>
+    <div id="guias"></div>
+    <div class="row">
+      <button class="btn-ghost" id="addGuia" type="button">+ Adicionar outra guia</button>
+      <div class="total">Guias: <b id="qtd">0</b> · Total: <b id="tot">R$ 0,00</b></div>
+    </div>
+  </section>
+
+  <!-- 4. GERAR -->
+  <section class="card">
+    <h2><span class="num">4</span> Gerar arquivo</h2>
+    <p class="hint">O arquivo é conferido antes de baixar. Se houver algo errado, aparece aqui em vermelho.</p>
+    <div class="row">
+      <button class="btn btn-lg" id="gerar" type="button">Gerar arquivo .zip</button>
+      <button class="btn-ghost" id="gerarXml" type="button">Baixar só o .xml</button>
+    </div>
+    <div id="resultado"></div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Lotes já gerados neste computador</summary>
+      <div id="historico"></div>
+    </details>
+  </section>
+</main>
+<button type="button" class="mapa-fab" id="abrirMapa" aria-controls="mapaPainel">📍 Onde achar na guia</button>
+<aside class="mapa-painel" id="mapaPainel" aria-hidden="true" aria-label="Onde encontrar cada dado na guia em papel">
+  <div class="mapa-topo"><h2>📍 Onde encontrar cada dado na guia</h2><button type="button" id="fecharMapa">Fechar ✕</button></div>
+  <div class="mapa-corpo">
+    <div class="mapa-wrap" id="mapa">
       <div class="mapa-legenda">
         <span><i style="background:#fff5f5;border:2px solid #e02424"></i>Vermelho: <b>preencha</b> (muda em cada guia)</span>
         <span><i style="background:#f1f8fb;border:1.5px solid #7fb3c6"></i>Azul: já salvo (igual em todas)</span>
@@ -234,33 +299,10 @@
           <div class="box fix grow" data-c="23"><small>23 - Observação / Justificativa</small><b>CONSULTA CONSULTORIO (HORARIO NORMAL OU PRE ESTAB)</b></div>
         </div>
       </div>
-      <p class="hint" style="margin:10px 0 0">Dica: ao clicar num campo do formulário, o quadro correspondente acende em amarelo aqui e aparece embaixo do campo onde ele fica na guia.</p>
-    </details>
-    <div id="guias"></div>
-    <div class="row">
-      <button class="btn-ghost" id="addGuia" type="button">+ Adicionar outra guia</button>
-      <div class="total">Guias: <b id="qtd">0</b> · Total: <b id="tot">R$ 0,00</b></div>
+      <p class="hint" style="margin:10px 0 0">Dica: com este painel aberto, ao clicar num campo do formulário o quadro correspondente acende em amarelo. Embaixo de cada campo também aparece onde ele fica na guia.</p>
     </div>
-  </section>
-
-  <!-- 4. GERAR -->
-  <section class="card">
-    <h2><span class="num">4</span> Gerar arquivo</h2>
-    <p class="hint">O arquivo é conferido antes de baixar. Se houver algo errado, aparece aqui em vermelho.</p>
-    <div class="row">
-      <button class="btn btn-lg" id="gerar" type="button">Gerar arquivo .zip</button>
-      <button class="btn-ghost" id="gerarXml" type="button">Baixar só o .xml</button>
-    </div>
-    <div id="resultado"></div>
-  </section>
-
-  <section class="card">
-    <details>
-      <summary>Lotes já gerados neste computador</summary>
-      <div id="historico"></div>
-    </details>
-  </section>
-</main>
+  </div>
+</aside>
 
 <datalist id="cboList">
   <option value="225125">Médico clínico</option>
@@ -588,6 +630,218 @@ function renderHistorico(){
 
 document.addEventListener("input", e=>{ const f=e.target.closest(".f.bad"); if(f){ f.classList.remove("bad"); const m=f.querySelector(".msg"); if(m) m.textContent=""; } });
 
+/* ===================== Leitura da foto / PDF da guia ===================== */
+const LIB_TESS = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+const LIB_PDF = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
+const LIB_PDF_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+let tessWorker = null, ultimaLeitura = null;
+
+/* Releitura dirigida: acha o rótulo impresso (ex.: "Data do Atendimento") e lê só o quadradinho do valor. */
+const RELEITURA = {
+  data:     { rotulo:/Data\s*d[oa]\s*Atend/i, lista:"0123456789/", abaixo:true, larg:1.5, alt:2.6,
+              ok:t=>{ const m=t.match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ""; } },
+  carteira: { rotulo:/(mero|umer[oa]|fimero)\s*da\s*Car[a-z]{0,4}a?\b/i, lista:"0123456789", abaixo:true, larg:2.6, alt:2.6,
+              ok:t=>{ const d=(t.match(/\d{12,20}/)||[""])[0]; return d; } },
+  numGuia:  { rotulo:/Guia\s*no\s*.?restador/i, lista:"0123456789", abaixo:false, larg:2.2, alt:1.8,
+              ok:t=>(t.match(/\d{8,14}/)||[""])[0] },
+  nome:     { rotulo:/^\W*7?\W*Nome$/i, lista:"ABCDEFGHIJKLMNOPQRSTUVWXYZÁÂÃÀÉÊÍÓÔÕÚÇ ", abaixo:true, larg:9, alt:2.6,
+              ok:t=>{ const n=t.replace(/[^A-ZÀ-Ý ]/g,"").replace(/\s+/g," ").trim(); return /^[A-ZÀ-Ý]{2,}( [A-ZÀ-Ý]{2,})+$/.test(n) ? n : ""; } },
+};
+function acharRotulo(words, re){
+  for(let n=1;n<=4;n++) for(let i=0;i+n<=words.length;i++){
+    const grupo = words.slice(i,i+n), txt = grupo.map(w=>w.text).join(" ");
+    if(re.test(txt) || re.test(txt.replace(/\s+/g,""))) {
+      return grupo.reduce((b,w)=>({x0:Math.min(b.x0,w.bbox.x0), y0:Math.min(b.y0,w.bbox.y0), x1:Math.max(b.x1,w.bbox.x1), y1:Math.max(b.y1,w.bbox.y1)}), {x0:1e9,y0:1e9,x1:0,y1:0});
+    }
+  }
+  return null;
+}
+async function relerCampo(campo){
+  const cfg = RELEITURA[campo]; if(!ultimaLeitura || !cfg) return "";
+  const b = acharRotulo(ultimaLeitura.words, cfg.rotulo); if(!b) return "";
+  const h = Math.max(12, b.y1-b.y0), wl = b.x1-b.x0, C = ultimaLeitura.canvas;
+  const rect = cfg.abaixo
+    ? { left:Math.max(0,b.x0-10), top:b.y1+2, width:Math.min(C.width-b.x0, wl*cfg.larg), height:h*cfg.alt }
+    : { left:b.x1, top:Math.max(0,b.y0-h*0.4), width:Math.min(C.width-b.x1, wl*cfg.larg), height:h*cfg.alt };
+  const w = await obterWorker();
+  await w.setParameters({ tessedit_pageseg_mode:"7", tessedit_char_whitelist:cfg.lista });
+  try{ const r = await w.recognize(C, { rectangle: rect }); return cfg.ok(r.data.text); }
+  finally{ await w.setParameters({ tessedit_pageseg_mode:"3", tessedit_char_whitelist:"" }); }
+}
+function carregarScript(src){ return new Promise((ok,erro)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=()=>erro(new Error("sem internet")); document.head.appendChild(s); }); }
+function fotoStatus(html){ $("fotoStatus").innerHTML = html; }
+function progresso(txt, p){ fotoStatus(`${escHtml(txt)}${p!=null?` <progress max="1" value="${p}"></progress>`:""}`); }
+
+async function obterWorker(){
+  if(tessWorker) return tessWorker;
+  if(!window.Tesseract){ progresso("Baixando o leitor (só na primeira vez)…", 0); await carregarScript(LIB_TESS); }
+  tessWorker = await Tesseract.createWorker("por", 1, { logger: m => {
+    if(m.status==="recognizing text") progresso("Lendo a guia…", m.progress);
+    else if(/loading|initializ/.test(m.status)) progresso("Preparando o leitor…", m.progress);
+  }});
+  await tessWorker.setParameters({ preserve_interword_spaces: "1" });
+  return tessWorker;
+}
+async function ocrDuplo(src){
+  const w = await obterWorker(), base = prepararImagem(src);
+  const a = await w.recognize(base);
+  progresso("Lendo de novo com outro filtro…", 0);
+  const b = await w.recognize(prepararImagem(src, 2.2, 140));
+  ultimaLeitura = { canvas: base, words: a.data.words || [] };
+  return [a.data.text, b.data.text];
+}
+function prepararImagem(src, ganho=1.6, brilho=150){
+  // amplia, converte para cinza e aumenta o contraste: ajuda muito na leitura de fotos
+  const W = 2400, h = Math.round(src.height * W / src.width);
+  const c = document.createElement("canvas"); c.width = W; c.height = h;
+  const ctx = c.getContext("2d"); ctx.drawImage(src, 0, 0, W, h);
+  const img = ctx.getImageData(0, 0, W, h), d = img.data;
+  for(let i=0;i<d.length;i+=4){
+    let g = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
+    g = Math.max(0, Math.min(255, (g - 128) * ganho + brilho));
+    d[i]=d[i+1]=d[i+2]=g;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+function abrirImagem(file){
+  return new Promise((ok,erro)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>erro(new Error("imagem inválida")); im.src=URL.createObjectURL(file); });
+}
+async function lerPDF(file){
+  progresso("Abrindo o PDF…", null);
+  const pdfjs = await import(LIB_PDF);
+  pdfjs.GlobalWorkerOptions.workerSrc = LIB_PDF_WORKER;
+  const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  const page = await pdf.getPage(1);
+  const tc = await page.getTextContent();
+  // agrupa por linha usando a posição vertical de cada pedaço de texto
+  const linhas = {};
+  tc.items.forEach(it=>{ const y = Math.round(it.transform[5]/4); (linhas[y] = linhas[y] || []).push(it); });
+  const texto = Object.keys(linhas).sort((a,b)=>b-a).map(y=>linhas[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(" ")).join("\n");
+  const vp = page.getViewport({ scale: 2.5 }), c = document.createElement("canvas");
+  c.width = vp.width; c.height = vp.height;
+  await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+  if(texto.replace(/\s/g,"").length > 80) return { textos: [texto], previa: c.toDataURL("image/jpeg", .7) };
+  return { textos: await ocrDuplo(c), previa: c.toDataURL("image/jpeg", .7) };
+}
+async function lerImagem(file){
+  const im = await abrirImagem(file);
+  return { textos: await ocrDuplo(im), previa: im.src };
+}
+
+/* Extrai os campos do texto lido. Cada regra procura o rótulo impresso na guia e pega o valor logo depois. */
+function extrairCampos(bruto){
+  const t = bruto.replace(/\r/g,"").replace(/[|]/g," ");
+  const T = t.replace(/[ \t]+/g," ");
+  const achar = (re, grupo=1) => { const m = T.match(re); return m ? m[grupo] : ""; };
+  const soDig = s => (s||"").replace(/\D/g,"");
+  const r = {};
+  // nº da guia: número ao lado de "Guia no Prestador" (o OCR às vezes troca letras)
+  r.numGuia = soDig(achar(/Prest[a-z]{2,6}[^\d\n]{0,12}(\d[\d ]{6,18}\d)/i));
+  if(!r.numGuia){ const m = T.slice(0, 400).match(/\b\d{9,12}\b/); r.numGuia = m ? m[0] : ""; }
+  // carteirinha: primeira sequência longa de números depois de "Carteira"
+  r.carteira = soDig(achar(/Carteira[\s\S]{0,60}?(\d[\d ]{10,22}\d)/i));
+  if(r.carteira.length < 11){ const longos = (T.match(/\b\d{13,20}\b/g)||[]); r.carteira = longos[0] || ""; }
+  // nome: linha em maiúsculas depois de "Nome" (bloco do beneficiário)
+  const iNome = T.search(/\b7\s*[-–.]?\s*Nome\b/i);
+  const trechoNome = iNome >= 0 ? T.slice(iNome) : T.slice(Math.max(0, T.search(/Benefici/i)));
+  const mNome = trechoNome.match(/Nome\s*\n?\s*([A-ZÀ-Ý][A-ZÀ-Ý'´` ]{4,69}[A-ZÀ-Ý])/);
+  r.nome = mNome ? mNome[1].replace(/\s+/g," ").trim() : "";
+  if(!r.nome){
+    // sem o rótulo: pega a linha só com letras maiúsculas (2+ palavras) entre "Beneficiário" e "Contratado"
+    const ini = T.search(/Dados\s+do\s+Ben/i), fim = T.search(/Dados\s+do\s+Contrat/i);
+    if(ini >= 0 && fim > ini){
+      const cand = T.slice(ini, fim).split("\n").map(l=>l.replace(/[^A-ZÀ-Ý ]/g," ").replace(/\s+/g," ").trim())
+        .filter(l=>/^[A-ZÀ-Ý]{2,}( [A-ZÀ-Ý]{2,}){1,6}$/.test(l) && !/DADOS|CARTEIRA|VALIDADE|ATENDIMENTO|NUMERO|SIM|NAO/.test(l));
+      r.nome = cand.sort((a,b)=>b.length-a.length)[0] || "";
+    }
+  }
+  // data do atendimento: primeira data depois de "Data do Atendimento"; senão, a última data válida do texto
+  const reData = /(\d{2})\s*[\/.-]\s*(\d{2})\s*[\/.-]\s*(\d{4})/;
+  let mD = T.slice(Math.max(0, T.search(/Data\s+d[oa]\s+Atend/i))).match(reData);
+  if(T.search(/Data\s+d[oa]\s+Atend/i) < 0 || !mD){ const todas = [...T.matchAll(new RegExp(reData.source,"g"))]; mD = todas.pop(); }
+  r.data = mD ? `${mD[3]}-${mD[2]}-${mD[1]}` : "";
+  // tipo de consulta: número entre colchetes perto de "Tipo de Consulta"
+  const mT = T.slice(Math.max(0, T.search(/Tipo\s+de\s+Consulta/i)), T.search(/Tipo\s+de\s+Consulta/i) + 120).match(/[\[(]\s*([1-4])\s*[\])]|\b([1-4])\s*[\])]/);
+  r.tipoConsulta = T.search(/Tipo\s+de\s+Consulta/i) >= 0 && mT ? (mT[1] || mT[2]) : "";
+  // código do procedimento: 8 dígitos começando com 1 (TUSS), de preferência depois de "Procedimento"
+  const iProc = T.search(/C[oó]digo\s+do\s+Procedimento/i);
+  const mP = (iProc >= 0 ? T.slice(iProc) : T).match(/\b(1\d{7})\b/);
+  r.codProc = mP ? mP[1] : "";
+  // valor: número com vírgula depois de "Valor do Procedimento" (muitas vezes é escrito à mão e não é lido)
+  const iVal = T.search(/Valor\s+do\s+Procedimento/i);
+  const mV = iVal >= 0 ? T.slice(iVal, iVal + 80).match(/(\d{1,5}[.,]\d{2})\b/) : null;
+  r.valor = mV ? mV[1].replace(".", ",") : "";
+  // dados do médico (só usados se ainda estiverem vazios)
+  r.m_codigo = soDig(achar(/na\s+Operadora[\s\S]{0,160}?\b(\d{6,14})\b/i));
+  r.m_cnes = soDig(achar(/CNES[\s\S]{0,160}?\b(\d{7})\b/i));
+  r.m_crm = soDig(achar(/CRM[a-z]?\W{0,25}(\d{4,7})\b/i));
+  r.m_cbo = (T.match(/\b(22\d{4}|223\d{3}|225\d{3})\b/) || [])[1] || "";
+  if(r.m_cbo && !CBOS.has(r.m_cbo)) r.m_cbo = "";
+  const mAns = T.match(/Registro\s+ANS[\s\S]{0,20}?(\d{6})\b/i); r.m_ans = mAns ? mAns[1] : "";
+  // nome do médico: começo da linha logo abaixo de "Profissional Executante"
+  const lin = t.split("\n"), iP = lin.findIndex(l=>/Profissional\s+Execut/i.test(l));
+  const prox = iP >= 0 ? (lin.slice(iP+1).find(l=>l.trim()) || "") : "";
+  const nomeMed = prox.trim().split(/\s{3,}|\|/)[0].replace(/[^A-Za-zÀ-ÿ ]/g,"").replace(/\s+/g," ").trim();
+  r.m_nome = /^[A-Za-zÀ-ÿ]{2,}( [A-Za-zÀ-ÿ]{2,}){2,}$/.test(nomeMed) ? nomeMed.toUpperCase() : "";
+  return r;
+}
+
+const ROTULOS = {numGuia:"Nº da guia", nome:"Nome", carteira:"Carteirinha", data:"Data", tipoConsulta:"Tipo de consulta", codProc:"Procedimento", valor:"Valor"};
+function aplicarLeitura(r){
+  // usa a guia atual se ainda estiver vazia; senão cria uma nova
+  let i = state.guias.findIndex(g => !clean(g.numGuia) && !clean(g.carteira));
+  if(i < 0){ const last = state.guias[state.guias.length-1] || DEFAULT_GUIA; state.guias.push({...DEFAULT_GUIA, codProc:last.codProc, valor:last.valor, obs:last.obs}); i = state.guias.length-1; }
+  const g = state.guias[i], lidos = [], faltou = [];
+  Object.keys(ROTULOS).forEach(k=>{
+    if(k==="carteira" && r[k] && state.medico.ans==="005711" && r[k].length!==15){ faltou.push("Carteirinha (li só "+r[k].length+" dos 15 números)"); return; }
+    if(r[k]){ g[k] = r[k]; lidos.push(k); }
+    else if(["numGuia","carteira","data"].includes(k)) faltou.push(ROTULOS[k]);
+  });
+  // médico: preenche só o que estiver vazio (não sobrescreve o que ela já salvou)
+  const medicoLido = [];
+  [["m_codigo","codigo"],["m_cbo","cbo"],["m_ans","ans"],["m_nome","nome"]].forEach(([k,mk])=>{
+    if(r[k] && !clean(state.medico[mk])){ state.medico[mk] = r[k]; $(k).value = r[k]; medicoLido.push(k); }
+  });
+  save(); renderGuias(); renderMedico();
+  lidos.forEach(k=>{ const el = $(`g${i}_${k}`); if(el) el.closest(".f").classList.add("ocr"); });
+  medicoLido.forEach(k=>$(k).closest(".f").classList.add("ocr"));
+  if(medicoLido.length){ state.medicoAberto = true; renderMedico(); }
+  return {i, lidos, faltou, medicoLido};
+}
+document.addEventListener("input", e=>{ const f = e.target.closest(".f.ocr"); if(f) f.classList.remove("ocr"); });
+
+$("fotoInput").addEventListener("change", async e=>{
+  const file = e.target.files[0]; e.target.value = "";
+  if(!file) return;
+  const ehPDF = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  try{
+    ultimaLeitura = null;
+    const {textos, previa} = ehPDF ? await lerPDF(file) : await lerImagem(file);
+    window.__ultimoTextoLido = textos;
+    const lidos = textos.map(extrairCampos), r = {};
+    Object.keys(lidos[0]).forEach(k=>{ r[k] = (lidos.find(x=>x[k] && (k!=="carteira" || x[k].length>=12)) || lidos.find(x=>x[k]) || {})[k] || ""; });
+    if(!ehPDF || ultimaLeitura){
+      for(const k of Object.keys(RELEITURA)){
+        const bad = !r[k] || (k==="carteira" && state.medico.ans==="005711" && r[k].length!==15) || k==="nome";
+        if(bad){ progresso("Conferindo campos que ficaram em dúvida…", null); const v = await relerCampo(k); if(v && (k!=="nome" || v.length >= (r[k]||"").length)) r[k] = v; }
+      }
+    }
+    const res = aplicarLeitura(r);
+    const itens = res.lidos.map(k=>`<li><b>${ROTULOS[k]}:</b> ${escHtml(k==="data" ? r[k].split("-").reverse().join("/") : r[k])}</li>`).join("");
+    fotoStatus(`<div class="foto-prev"><img src="${previa}" alt="Guia lida">
+      <div><b>Guia ${res.i+1} preenchida.</b> Confira os campos em amarelo com a guia em papel.
+      <ul>${itens || "<li>Nenhum campo reconhecido.</li>"}</ul>
+      ${res.faltou.length ? `<div class="alert warn" style="margin-top:8px">Não consegui ler: ${res.faltou.join(", ")}. Digite à mão ou tente outra foto mais nítida.</div>` : ""}
+      ${!r.valor ? `<div style="font-size:13px;color:var(--muted);margin-top:4px">O valor é escrito à mão e quase nunca é lido. Mantive ${escHtml(state.guias[res.i].valor || "o padrão")}.</div>` : ""}
+      </div></div>`);
+    document.querySelector(`.guia[data-i="${res.i}"]`)?.scrollIntoView({behavior:"smooth", block:"start"});
+  }catch(err){
+    console.error(err);
+    fotoStatus(`<div class="alert err">Não foi possível ler o arquivo${/internet/.test(err.message) ? ": sem conexão com a internet para baixar o leitor" : ""}. Você pode preencher à mão normalmente.</div>`);
+  }
+});
+
 /* ===================== Onde fica cada campo na guia ===================== */
 const ONDE = {
   m_ans:[1,"Campo 1 · primeiro quadro da guia, “Registro ANS” (Bradesco = 005711)"],
@@ -624,8 +878,14 @@ function addOnde(root){
 document.addEventListener("focusin", e=>{
   document.querySelectorAll(".box.hl").forEach(b=>b.classList.remove("hl"));
   const o = e.target.matches && e.target.matches("input,select,textarea") ? ondeDe(e.target) : null;
-  if(o){ const b = document.querySelector(`.box[data-c="${o[0]}"]`); if(b) b.classList.add("hl"); }
+  if(o){ const b = document.querySelector(`.box[data-c="${o[0]}"]`); if(b){ b.classList.add("hl"); if(painel.classList.contains("aberto")) b.scrollIntoView({block:"nearest",behavior:"smooth"}); } }
 });
+
+const painel = $("mapaPainel");
+function mapa(abrir){ painel.classList.toggle("aberto", abrir); painel.setAttribute("aria-hidden", abrir ? "false" : "true"); }
+$("abrirMapa").addEventListener("click", ()=>mapa(!painel.classList.contains("aberto")));
+$("fecharMapa").addEventListener("click", ()=>mapa(false));
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") mapa(false); });
 bindMedico(); renderGuias(); renderHistorico(); addOnde(document.getElementById("secMedico"));
 </script>
 </body>
