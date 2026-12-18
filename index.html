@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de XML TISS 4.03.00 – Guia de Consulta</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#fff; --ink:#1d2733; --muted:#5d6b7a; --line:#dde3ea;
+    --brand:#0f6e8c; --brand-ink:#fff; --brand-soft:#e3f1f6;
+    --ok:#1f7a4d; --ok-soft:#e5f4ec; --err:#b42318; --err-soft:#fdecea; --warn:#8a5a00; --warn-soft:#fff4de;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  header{background:var(--brand);color:var(--brand-ink);padding:22px 20px}
+  header .wrap{max-width:920px;margin:0 auto}
+  header h1{margin:0;font-size:22px;font-weight:650}
+  header p{margin:4px 0 0;opacity:.85;font-size:14px}
+  main{max-width:920px;margin:0 auto;padding:20px 16px 80px}
+  .steps{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:0;list-style:none}
+  .steps li{flex:1 1 180px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;font-size:14px;color:var(--muted)}
+  .steps b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;margin-right:6px}
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  section.card > h2{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px}
+  section.card > .hint{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:14px;font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+  .f{display:flex;flex-direction:column;gap:4px;grid-column:span 4}
+  .f.s3{grid-column:span 3}.f.s6{grid-column:span 6}.f.s8{grid-column:span 8}.f.s12{grid-column:span 12}
+  label{font-size:13px;font-weight:600;color:var(--muted)}
+  label .opt{font-weight:400}
+  input,select,textarea{font:inherit;color:inherit;padding:9px 11px;border:1px solid #c9d2dc;border-radius:8px;background:#fff;min-height:42px;width:100%}
+  textarea{min-height:64px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:0;border-color:var(--brand)}
+  .bad input,.bad select,.bad textarea{border-color:var(--err);background:var(--err-soft)}
+  .msg{font-size:12.5px;color:var(--err);min-height:0}
+  .guia{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:#fbfcfd}
+  .guia-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+  .guia-head h3{margin:0;font-size:16px}
+  .guia-head .actions{display:flex;gap:6px}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid transparent;padding:9px 14px;min-height:40px}
+  .btn{background:var(--brand);color:#fff;font-weight:600}
+  .btn:hover{filter:brightness(1.07)}
+  .btn-lg{font-size:17px;padding:13px 22px}
+  .btn-ghost{background:#fff;border-color:#c9d2dc;color:var(--ink)}
+  .btn-ghost:hover{background:#f1f4f7}
+  .btn-danger{background:#fff;border-color:#f0c4bf;color:var(--err)}
+  .btn-danger:hover{background:var(--err-soft)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .total{margin-left:auto;font-size:15px;color:var(--muted)}
+  .total b{color:var(--ink);font-size:17px}
+  .alert{border-radius:10px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+  .alert.err{background:var(--err-soft);color:var(--err);border:1px solid #f3c7c2}
+  .alert.ok{background:var(--ok-soft);color:var(--ok);border:1px solid #bfe3cf}
+  .alert.warn{background:var(--warn-soft);color:var(--warn);border:1px solid #f1dcaa}
+  .alert ul{margin:6px 0 0 18px;padding:0}
+  details summary{cursor:pointer;font-weight:600;color:var(--brand)}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600}
+  .saved{font-size:12.5px;color:var(--ok);margin-left:auto}
+  .collapsed .grid{display:none}
+  .medico-resumo{display:none;color:var(--muted);font-size:14px}
+  .collapsed .medico-resumo{display:block}
+  code{background:#eef2f5;padding:1px 5px;border-radius:4px;font-size:13px}
+  @media (max-width:700px){.f,.f.s3,.f.s6,.f.s8{grid-column:span 12}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Gerador de XML TISS – Guia de Consulta</h1>
+  <p>Padrão TISS 4.03.00 · para envio de lote no portal Orizon · funciona offline, os dados ficam só neste computador</p>
+</div></header>
+
+<main>
+  <ol class="steps">
+    <li><b>1</b>Confira os dados do médico (só na primeira vez)</li>
+    <li><b>2</b>Preencha uma ou mais guias</li>
+    <li><b>3</b>Clique em <strong>Gerar arquivo</strong> e envie o .zip no portal</li>
+  </ol>
+
+  <!-- 1. MÉDICO -->
+  <section class="card" id="secMedico">
+    <h2><span class="num">1</span> Dados do médico e da operadora <span class="saved" id="savedMsg"></span></h2>
+    <p class="hint">Preencha uma vez: ficam salvos só neste navegador, nada é enviado para a internet. <a href="#" id="toggleMedico">Editar</a></p>
+    <p class="medico-resumo" id="medicoResumo"></p>
+    <div class="grid">
+      <div class="f s8"><label for="m_nome">Nome do médico</label><input id="m_nome" maxlength="70"></div>
+      <div class="f"><label for="m_ans">Registro ANS da operadora</label><input id="m_ans" maxlength="6" inputmode="numeric" placeholder="005711 = Bradesco"></div>
+      <div class="f"><label for="m_codigo">Código do prestador na operadora</label><input id="m_codigo" maxlength="14"></div>
+      <div class="f"><label for="m_cnes">CNES</label><input id="m_cnes" maxlength="7" placeholder="sem CNES: 9999999"></div>
+      <div class="f"><label for="m_conselho">Conselho</label>
+        <select id="m_conselho">
+          <option value="06">CRM</option><option value="02">COREN</option><option value="03">CRF</option>
+          <option value="04">CRFA</option><option value="05">CREFITO</option><option value="07">CRN</option>
+          <option value="08">CRO</option><option value="09">CRP</option><option value="01">CRAS</option><option value="10">Outros</option>
+        </select></div>
+      <div class="f"><label for="m_crm">Número no conselho</label><input id="m_crm" maxlength="15" inputmode="numeric"></div>
+      <div class="f"><label for="m_uf">UF do conselho</label><select id="m_uf"></select></div>
+      <div class="f"><label for="m_cbo">CBO (especialidade)</label><input id="m_cbo" maxlength="6" list="cboList" inputmode="numeric"></div>
+    </div>
+  </section>
+
+  <!-- 2. LOTE -->
+  <section class="card">
+    <h2><span class="num">2</span> Lote</h2>
+    <p class="hint">Na primeira vez, use o número seguinte ao último lote enviado no portal. Depois ele aumenta sozinho a cada lote novo.</p>
+    <div class="grid">
+      <div class="f s3"><label for="l_lote">Número do lote</label><input id="l_lote" maxlength="12" inputmode="numeric"></div>
+      <div class="f s3"><label for="l_seq">Sequencial da transação</label><input id="l_seq" maxlength="12" inputmode="numeric"></div>
+    </div>
+  </section>
+
+  <!-- 3. GUIAS -->
+  <section class="card">
+    <h2><span class="num">3</span> Guias de consulta</h2>
+    <p class="hint">Copie os dados da guia em papel. Normalmente só mudam: nº da guia, nome, carteirinha, data e tipo de consulta. O resto já vem preenchido (consulta 10101012, R$ 140,00).</p>
+    <div id="guias"></div>
+    <div class="row">
+      <button class="btn-ghost" id="addGuia" type="button">+ Adicionar outra guia</button>
+      <div class="total">Guias: <b id="qtd">0</b> · Total: <b id="tot">R$ 0,00</b></div>
+    </div>
+  </section>
+
+  <!-- 4. GERAR -->
+  <section class="card">
+    <h2><span class="num">4</span> Gerar arquivo</h2>
+    <p class="hint">O arquivo é conferido antes de baixar. Se houver algo errado, aparece aqui em vermelho.</p>
+    <div class="row">
+      <button class="btn btn-lg" id="gerar" type="button">Gerar arquivo .zip</button>
+      <button class="btn-ghost" id="gerarXml" type="button">Baixar só o .xml</button>
+    </div>
+    <div id="resultado"></div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Lotes já gerados neste computador</summary>
+      <div id="historico"></div>
+    </details>
+  </section>
+</main>
+
+<datalist id="cboList">
+  <option value="225125">Médico clínico</option>
+  <option value="225151">Médico anestesiologista</option>
+  <option value="225120">Médico cardiologista</option>
+  <option value="225124">Médico pediatra</option>
+  <option value="225250">Médico ginecologista e obstetra</option>
+  <option value="225270">Médico ortopedista e traumatologista</option>
+  <option value="225265">Médico oftalmologista</option>
+  <option value="225275">Médico otorrinolaringologista</option>
+  <option value="225133">Médico psiquiatra</option>
+  <option value="225135">Médico dermatologista</option>
+  <option value="225155">Médico endocrinologista e metabologista</option>
+  <option value="225165">Médico gastroenterologista</option>
+  <option value="225112">Médico neurologista</option>
+  <option value="225285">Médico urologista</option>
+  <option value="225225">Médico cirurgião geral</option>
+  <option value="225170">Médico generalista</option>
+</datalist>
+
+<script>
+"use strict";
+/* ===================== Tabelas do schema oficial TISS 4.03.00 ===================== */
+const CBOS = new Set("201115,203015,213150,225105,225110,225148,225185,225115,225120,225210,225215,225220,225225,225230,225235,225240,225305,225350,225125,225130,225135,225140,225310,225145,225150,225315,225320,225155,225160,225245,225165,225170,225175,225180,225250,225190,225195,225103,225106,225255,225109,225260,225112,225118,225265,225121,225270,225275,225325,225124,225127,225280,225133,225330,225136,225139,225285,223204,223208,223212,223216,223220,223224,223228,223232,223236,223240,223244,223248,223252,223256,223260,223264,223268,223272,223505,223605,223910,223905,223710,223810,239425,251510,251545,251550,251605,322205,322220,322225,322230,516210,225121,225325,223276,223280,223284,223288,223293,225122,225142,225151,225203,225290,225295,225335,225340,225345,223625,223630,223635,223640,223645,223650,223655,223660,223435,223430,223415,223405,223420,223440,223445,223425,223565,223560,223555,223550,223545,223540,223535,223530,223525,223520,223515,223510,223570,223575,223705,223845,223830,223825,223835,223840,223820,223815,225154,221105,221205,224105,224110,224115,224120,224125,224130,224135,226305,225355,239440,239445,251555,223915,226310,226315,322120,322125,224140,131220,226105,226110,226320,322135,999999".split(","));
+const UFS = [["11","RO"],["12","AC"],["13","AM"],["14","RR"],["15","PA"],["16","AP"],["17","TO"],["21","MA"],["22","PI"],["23","CE"],["24","RN"],["25","PB"],["26","PE"],["27","AL"],["28","SE"],["29","BA"],["31","MG"],["32","ES"],["33","RJ"],["35","SP"],["41","PR"],["42","SC"],["43","RS"],["50","MS"],["51","MT"],["52","GO"],["53","DF"]];
+const PADRAO = "4.03.00";
+const STORE = "tissConsulta_v1";
+
+const DEFAULT_MEDICO = {nome:"", ans:"005711", codigo:"", cnes:"", conselho:"06", crm:"", uf:"35", cbo:""};
+const DEFAULT_GUIA = {numGuia:"", numGuiaOp:"", carteira:"", rn:"N", data:"", tipoConsulta:"1", regime:"01", acidente:"9", cobEsp:"", tabela:"22", codProc:"10101012", valor:"140,00", obs:"CONSULTA CONSULTORIO (HORARIO NORMAL OU PRE ESTAB)", nome:""};
+
+/* ===================== Estado salvo ===================== */
+let state = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(STORE)); if(s && s.medico) return s; }catch(e){}
+  return {medico:{...DEFAULT_MEDICO}, lote:"", seq:"", guias:[{...DEFAULT_GUIA}], historico:[], medicoAberto:true};
+}
+let saveTimer;
+function save(){
+  localStorage.setItem(STORE, JSON.stringify(state));
+  const el = document.getElementById("savedMsg");
+  el.textContent = "✓ salvo"; clearTimeout(saveTimer); saveTimer = setTimeout(()=>el.textContent="",1500);
+}
+
+/* ===================== Utilidades ===================== */
+const $ = id => document.getElementById(id);
+const clean = v => String(v ?? "").replace(/\s+/g," ").trim();
+const digits = v => String(v ?? "").replace(/\D/g,"");
+function parseValor(v){
+  let s = clean(v).replace(/[R$\s]/g,"");
+  if(!s) return NaN;
+  if(s.includes(",")) s = s.replace(/\./g,"").replace(",",".");
+  return /^\d+(\.\d{1,2})?$/.test(s) ? Number(s) : NaN;
+}
+const brl = n => n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
+const escHtml = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function toLatin1(str){
+  const out = [];
+  for(const ch of str){
+    let c = ch.codePointAt(0);
+    if(c > 255){ const base = ch.normalize("NFD").replace(/[\u0300-\u036f]/g,""); c = base.length===1 && base.charCodeAt(0)<256 ? base.charCodeAt(0) : 63; }
+    out.push(c);
+  }
+  return new Uint8Array(out);
+}
+
+/* ===================== MD5 (hash do epílogo TISS) ===================== */
+function md5(bytes){
+  const S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  const K=new Uint32Array(64); for(let i=0;i<64;i++) K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;
+  const len=bytes.length, total=(((len+8)>>6)+1)*64, buf=new Uint8Array(total);
+  buf.set(bytes); buf[len]=0x80;
+  const dv=new DataView(buf.buffer), bits=len*8;
+  dv.setUint32(total-8, bits>>>0, true); dv.setUint32(total-4, Math.floor(bits/4294967296), true);
+  let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476; const M=new Uint32Array(16);
+  for(let off=0;off<total;off+=64){
+    for(let i=0;i<16;i++) M[i]=dv.getUint32(off+i*4,true);
+    let A=a0,B=b0,C=c0,D=d0;
+    for(let i=0;i<64;i++){
+      let F,g;
+      if(i<16){F=(B&C)|(~B&D);g=i;} else if(i<32){F=(D&B)|(~D&C);g=(5*i+1)%16;}
+      else if(i<48){F=B^C^D;g=(3*i+5)%16;} else {F=C^(B|~D);g=(7*i)%16;}
+      F=(F+A+K[i]+M[g])>>>0; A=D; D=C; C=B; B=(B+((F<<S[i])|(F>>>(32-S[i]))))>>>0;
+    }
+    a0=(a0+A)>>>0; b0=(b0+B)>>>0; c0=(c0+C)>>>0; d0=(d0+D)>>>0;
+  }
+  return [a0,b0,c0,d0].map(x=>[0,8,16,24].map(s=>((x>>>s)&255).toString(16).padStart(2,"0")).join("")).join("");
+}
+
+/* ===================== ZIP (sem compressão) ===================== */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function makeZip(name, data, d){
+  const nb=new TextEncoder().encode(name), crc=crc32(data);
+  const t=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+  const dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const lh=new DataView(new ArrayBuffer(30));
+  [[0,0x04034b50,4],[4,20,2],[6,0,2],[8,0,2],[10,t,2],[12,dt,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,nb.length,2],[28,0,2]]
+    .forEach(([o,v,s])=>s===4?lh.setUint32(o,v,true):lh.setUint16(o,v,true));
+  const cd=new DataView(new ArrayBuffer(46));
+  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0,2],[10,0,2],[12,t,2],[14,dt,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,nb.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,0,4]]
+    .forEach(([o,v,s])=>s===4?cd.setUint32(o,v,true):cd.setUint16(o,v,true));
+  const end=new DataView(new ArrayBuffer(22));
+  [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,1,2],[10,1,2],[12,46+nb.length,4],[16,30+nb.length+data.length,4],[20,0,2]]
+    .forEach(([o,v,s])=>s===4?end.setUint32(o,v,true):end.setUint16(o,v,true));
+  return new Blob([lh,nb,data,cd,nb,end],{type:"application/zip"});
+}
+
+/* ===================== Montagem do XML ===================== */
+function E(tag, v){ return [tag, v]; }
+function serialize(el, ind, lines, texts){
+  const [tag, v] = el, pad = "  ".repeat(ind);
+  if(Array.isArray(v)){
+    lines.push(`${pad}<ans:${tag}>`);
+    v.filter(Boolean).forEach(c=>serialize(c, ind+1, lines, texts));
+    lines.push(`${pad}</ans:${tag}>`);
+  } else { texts.push(v); lines.push(`${pad}<ans:${tag}>${esc(v)}</ans:${tag}>`); }
+}
+function buildXML(s, now){
+  const m = s.medico, p2 = n=>String(n).padStart(2,"0");
+  const data = `${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())}`;
+  const hora = `${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
+  const guias = s.guias.map(g => E("guiaConsulta", [
+    E("cabecalhoConsulta", [E("registroANS", m.ans), E("numeroGuiaPrestador", clean(g.numGuia))]),
+    clean(g.numGuiaOp) ? E("numeroGuiaOperadora", clean(g.numGuiaOp)) : null,
+    E("dadosBeneficiario", [E("numeroCarteira", clean(g.carteira).replace(/\s/g,"")), E("atendimentoRN", g.rn)]),
+    E("contratadoExecutante", [E("codigoPrestadorNaOperadora", clean(m.codigo)), E("CNES", clean(m.cnes))]),
+    E("profissionalExecutante", [
+      clean(m.nome) ? E("nomeProfissional", clean(m.nome)) : null,
+      E("conselhoProfissional", m.conselho), E("numeroConselhoProfissional", clean(m.crm)),
+      E("UF", m.uf), E("CBOS", clean(m.cbo))]),
+    E("indicacaoAcidente", g.acidente),
+    E("dadosAtendimento", [
+      g.cobEsp ? E("coberturaEspecial", g.cobEsp) : null,
+      E("regimeAtendimento", g.regime),
+      E("dataAtendimento", g.data),
+      E("tipoConsulta", g.tipoConsulta),
+      E("procedimento", [E("codigoTabela", g.tabela), E("codigoProcedimento", clean(g.codProc)), E("valorProcedimento", parseValor(g.valor).toFixed(2))])]),
+    clean(g.obs) ? E("observacao", clean(g.obs)) : null
+  ]));
+  const corpo = [
+    E("cabecalho", [
+      E("identificacaoTransacao", [E("tipoTransacao","ENVIO_LOTE_GUIAS"), E("sequencialTransacao", clean(s.seq)), E("dataRegistroTransacao", data), E("horaRegistroTransacao", hora)]),
+      E("origem", [E("identificacaoPrestador", [E("codigoPrestadorNaOperadora", clean(m.codigo))])]),
+      E("destino", [E("registroANS", m.ans)]),
+      E("Padrao", PADRAO)]),
+    E("prestadorParaOperadora", [E("loteGuias", [E("numeroLote", clean(s.lote)), E("guiasTISS", guias)])])
+  ];
+  const lines = [], texts = [];
+  corpo.forEach(el => serialize(el, 1, lines, texts));
+  // Hash TISS: MD5 do conteúdo de todos os campos (sem as tags), em ISO-8859-1, exceto o epílogo
+  const hash = md5(toLatin1(texts.join("")));
+  const xml = ['<?xml version="1.0" encoding="ISO-8859-1"?>',
+    '<ans:mensagemTISS xmlns:ans="http://www.ans.gov.br/padroes/tiss/schemas" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ans.gov.br/padroes/tiss/schemas tissV4_03_00.xsd">',
+    ...lines, "  <ans:epilogo>", `    <ans:hash>${hash}</ans:hash>`, "  </ans:epilogo>", "</ans:mensagemTISS>", ""].join("\r\n");
+  return {xml, hash};
+}
+
+/* ===================== Conferência dos dados ===================== */
+function validar(){
+  const erros = [], avisos = [], campo = {};
+  const m = state.medico;
+  const err = (id, msg) => { campo[id] = msg; erros.push(msg); };
+  if(!/^\d{6}$/.test(m.ans)) err("m_ans","Registro ANS deve ter 6 números (Bradesco = 005711).");
+  if(!clean(m.codigo)) err("m_codigo","Informe o código do prestador na operadora.");
+  if(!clean(m.cnes)) err("m_cnes","Informe o CNES (se não tiver, use 9999999).");
+  if(!clean(m.crm)) err("m_crm","Informe o número no conselho (CRM).");
+  if(!CBOS.has(clean(m.cbo))) err("m_cbo","CBO inválido para o padrão TISS. Escolha um da lista.");
+  if(!clean(state.lote)) err("l_lote","Informe o número do lote.");
+  if(!clean(state.seq)) err("l_seq","Informe o sequencial da transação.");
+  if(state.guias.length === 0) erros.push("Adicione pelo menos uma guia.");
+  if(state.guias.length > 100) erros.push("Um lote pode ter no máximo 100 guias. Divida em dois lotes.");
+  const hoje = new Date().toISOString().slice(0,10), vistos = {};
+  const anteriores = {};
+  state.historico.filter(h=>h.lote!==clean(state.lote)).forEach(h=>h.guias.forEach(n=>anteriores[n]=h.lote));
+  state.guias.forEach((g,i)=>{
+    const n = `Guia ${i+1}: `, k = f=>`g${i}_${f}`;
+    if(!clean(g.numGuia)) err(k("numGuia"), n+"informe o nº da guia no prestador.");
+    else {
+      if(vistos[clean(g.numGuia)]) err(k("numGuia"), n+`nº ${clean(g.numGuia)} repetido neste lote.`);
+      vistos[clean(g.numGuia)] = 1;
+      if(anteriores[clean(g.numGuia)]) avisos.push(`Guia ${clean(g.numGuia)} já foi enviada no lote ${anteriores[clean(g.numGuia)]}. Confira se não é duplicada.`);
+    }
+    if(!clean(g.carteira)) err(k("carteira"), n+"informe o número da carteirinha.");
+    if(!g.data) err(k("data"), n+"informe a data do atendimento.");
+    else if(g.data > hoje) err(k("data"), n+"a data do atendimento está no futuro.");
+    if(!/^\d{1,10}$/.test(clean(g.codProc))) err(k("codProc"), n+"código do procedimento deve ter até 10 números.");
+    const v = parseValor(g.valor);
+    if(!(v > 0)) err(k("valor"), n+"informe o valor (ex.: 140,00).");
+    else if(v > 99999999.99) err(k("valor"), n+"valor alto demais.");
+  });
+  return {erros, avisos, campo};
+}
+function marcarCampos(campo){
+  document.querySelectorAll(".f").forEach(f=>{ f.classList.remove("bad"); const m=f.querySelector(".msg"); if(m) m.textContent=""; });
+  Object.entries(campo).forEach(([id,msg])=>{
+    const el = $(id); if(!el) return; const f = el.closest(".f"); f.classList.add("bad");
+    let m = f.querySelector(".msg"); if(!m){ m=document.createElement("div"); m.className="msg"; f.appendChild(m); }
+    m.textContent = msg.replace(/^Guia \d+: /,"");
+  });
+  if(Object.keys(campo).some(id=>id.startsWith("m_"))) { state.medicoAberto = true; renderMedico(); }
+}
+
+/* ===================== Tela ===================== */
+function renderMedico(){
+  const sec = $("secMedico"), m = state.medico;
+  sec.classList.toggle("collapsed", !state.medicoAberto);
+  $("toggleMedico").textContent = state.medicoAberto ? "Recolher" : "Editar";
+  const uf = (UFS.find(u=>u[0]===m.uf)||["",""])[1];
+  $("medicoResumo").textContent = `${m.nome || "(sem nome)"} · CRM ${m.crm}/${uf} · CBO ${m.cbo} · Código ${m.codigo} · CNES ${m.cnes} · ANS ${m.ans}`;
+}
+function bindMedico(){
+  $("m_uf").innerHTML = UFS.map(([c,s])=>`<option value="${c}">${s}</option>`).join("");
+  const map = {m_nome:"nome",m_ans:"ans",m_codigo:"codigo",m_cnes:"cnes",m_conselho:"conselho",m_crm:"crm",m_uf:"uf",m_cbo:"cbo"};
+  Object.entries(map).forEach(([id,k])=>{
+    const el=$(id); el.value = state.medico[k] ?? "";
+    el.addEventListener("input",()=>{ state.medico[k] = id==="m_nome" ? el.value.toUpperCase() : el.value; if(id==="m_nome"){const p=el.selectionStart; el.value=state.medico[k]; el.setSelectionRange(p,p);} save(); renderMedico(); });
+  });
+  $("toggleMedico").addEventListener("click",e=>{e.preventDefault(); state.medicoAberto=!state.medicoAberto; save(); renderMedico();});
+  $("l_lote").value = state.lote; $("l_seq").value = state.seq;
+  $("l_lote").addEventListener("input",e=>{state.lote=e.target.value; save();});
+  $("l_seq").addEventListener("input",e=>{state.seq=e.target.value; save();});
+  renderMedico();
+}
+
+function sel(opts, val){ return opts.map(([v,t])=>`<option value="${v}"${v===val?" selected":""}>${t}</option>`).join(""); }
+function guiaHTML(g,i){
+  const id = f=>`g${i}_${f}`, v = f=>escHtml(g[f]??"");
+  return `<div class="guia" data-i="${i}">
+    <div class="guia-head"><h3>Guia ${i+1}</h3>
+      <div class="actions">
+        <button type="button" class="btn-ghost" data-act="dup" data-i="${i}">Duplicar</button>
+        ${state.guias.length>1?`<button type="button" class="btn-danger" data-act="del" data-i="${i}">Remover</button>`:""}
+      </div></div>
+    <div class="grid">
+      <div class="f"><label for="${id("numGuia")}">Nº da guia no prestador <span class="opt">(campo 2)</span></label><input id="${id("numGuia")}" data-f="numGuia" maxlength="20" value="${v("numGuia")}"></div>
+      <div class="f s8"><label for="${id("nome")}">Nome do paciente <span class="opt">(campo 7 · só para controle, não vai no arquivo)</span></label><input id="${id("nome")}" data-f="nome" maxlength="70" value="${v("nome")}"></div>
+      <div class="f"><label for="${id("carteira")}">Nº da carteirinha <span class="opt">(campo 4)</span></label><input id="${id("carteira")}" data-f="carteira" maxlength="20" value="${v("carteira")}"></div>
+      <div class="f"><label for="${id("data")}">Data do atendimento <span class="opt">(campo 18)</span></label><input type="date" id="${id("data")}" data-f="data" value="${v("data")}"></div>
+      <div class="f"><label for="${id("tipoConsulta")}">Tipo de consulta <span class="opt">(campo 19)</span></label><select id="${id("tipoConsulta")}" data-f="tipoConsulta">${sel([["1","1 - Primeira consulta"],["2","2 - Seguimento (retorno)"],["3","3 - Pré-natal"],["4","4 - Por encaminhamento"]],g.tipoConsulta)}</select></div>
+      <div class="f"><label for="${id("codProc")}">Código do procedimento <span class="opt">(campo 21)</span></label><input id="${id("codProc")}" data-f="codProc" maxlength="10" inputmode="numeric" value="${v("codProc")}"></div>
+      <div class="f"><label for="${id("valor")}">Valor R$ <span class="opt">(campo 22)</span></label><input id="${id("valor")}" data-f="valor" inputmode="decimal" placeholder="140,00" value="${v("valor")}"></div>
+      <div class="f s12"><details><summary>Mais opções (só se a guia em papel for diferente do padrão)</summary>
+        <div class="grid" style="margin-top:10px">
+          <div class="f"><label for="${id("numGuiaOp")}">Nº guia da operadora <span class="opt">(campo 3, opcional)</span></label><input id="${id("numGuiaOp")}" data-f="numGuiaOp" maxlength="20" value="${v("numGuiaOp")}"></div>
+          <div class="f"><label for="${id("rn")}">Atendimento a RN <span class="opt">(campo 6)</span></label><select id="${id("rn")}" data-f="rn">${sel([["N","Não"],["S","Sim"]],g.rn)}</select></div>
+          <div class="f"><label for="${id("acidente")}">Indicação de acidente <span class="opt">(campo 17)</span></label><select id="${id("acidente")}" data-f="acidente">${sel([["9","9 - Não acidente"],["0","0 - Trabalho"],["1","1 - Trânsito"],["2","2 - Outros"]],g.acidente)}</select></div>
+          <div class="f"><label for="${id("cobEsp")}">Cobertura especial <span class="opt">(campo 27)</span></label><select id="${id("cobEsp")}" data-f="cobEsp">${sel([["","Nenhuma"],["01","01 - Gestante"],["02","02 - Pré-operatório"],["03","03 - Pós-operatório"]],g.cobEsp)}</select></div>
+          <div class="f"><label for="${id("regime")}">Regime de atendimento <span class="opt">(campo 28)</span></label><select id="${id("regime")}" data-f="regime">${sel([["01","01 - Ambulatorial"],["02","02 - Domiciliar"],["03","03 - Internação"],["04","04 - Pronto-socorro"],["05","05 - Telessaúde"]],g.regime)}</select></div>
+          <div class="f"><label for="${id("tabela")}">Tabela <span class="opt">(campo 20)</span></label><select id="${id("tabela")}" data-f="tabela">${sel([["22","22 - TUSS procedimentos"],["00","00 - Tabela própria"],["18","18 - TUSS taxas"],["19","19 - TUSS materiais"],["20","20 - TUSS medicamentos"],["90","90"],["98","98"]],g.tabela)}</select></div>
+          <div class="f s12"><label for="${id("obs")}">Observação <span class="opt">(campo 23, até 500 letras)</span></label><textarea id="${id("obs")}" data-f="obs" maxlength="500">${v("obs")}</textarea></div>
+        </div></details></div>
+    </div></div>`;
+}
+function renderGuias(){
+  $("guias").innerHTML = state.guias.map(guiaHTML).join("");
+  atualizarTotal();
+}
+function atualizarTotal(){
+  $("qtd").textContent = state.guias.length;
+  $("tot").textContent = brl(state.guias.reduce((a,g)=>a+(parseValor(g.valor)||0),0));
+}
+$("guias").addEventListener("input", e=>{
+  const f = e.target.dataset.f; if(!f) return;
+  const i = +e.target.closest(".guia").dataset.i;
+  state.guias[i][f] = e.target.value; save(); atualizarTotal();
+});
+$("guias").addEventListener("change", e=>{ if(e.target.dataset.f){ const i=+e.target.closest(".guia").dataset.i; state.guias[i][e.target.dataset.f]=e.target.value; save(); } });
+$("guias").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-act]"); if(!b) return;
+  const i = +b.dataset.i;
+  if(b.dataset.act==="del"){ if(confirm(`Remover a guia ${i+1}?`)){ state.guias.splice(i,1); save(); renderGuias(); } }
+  if(b.dataset.act==="dup"){ const c={...state.guias[i], numGuia:"", carteira:"", nome:""}; state.guias.splice(i+1,0,c); save(); renderGuias(); $(`g${i+1}_numGuia`).focus(); }
+});
+$("addGuia").addEventListener("click", ()=>{
+  const last = state.guias[state.guias.length-1] || DEFAULT_GUIA;
+  state.guias.push({...DEFAULT_GUIA, codProc:last.codProc, valor:last.valor, obs:last.obs, tipoConsulta:last.tipoConsulta});
+  save(); renderGuias(); $(`g${state.guias.length-1}_numGuia`).focus();
+});
+
+/* ===================== Gerar ===================== */
+function baixar(blob, nome){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 1000);
+}
+function gerar(formato){
+  const r = $("resultado"), {erros, avisos, campo} = validar();
+  marcarCampos(campo);
+  if(erros.length){
+    r.innerHTML = `<div class="alert err"><strong>Corrija antes de gerar:</strong><ul>${erros.map(e=>`<li>${escHtml(e)}</li>`).join("")}</ul></div>`;
+    document.querySelector(".bad input, .bad select")?.focus(); return;
+  }
+  if(avisos.length && !confirm(avisos.join("\n")+"\n\nGerar mesmo assim?")) return;
+  const now = new Date(), {xml, hash} = buildXML(state, now), bytes = toLatin1(xml);
+  const nome = `lote_${clean(state.lote)}_TISS_4_03_00`;
+  if(formato==="zip") baixar(makeZip(nome+".xml", bytes, now), nome+".zip");
+  else baixar(new Blob([bytes],{type:"application/xml"}), nome+".xml");
+  const total = state.guias.reduce((a,g)=>a+parseValor(g.valor),0);
+  state.historico = state.historico.filter(h=>h.lote!==clean(state.lote));
+  state.historico.push({lote:clean(state.lote), data:now.toISOString().slice(0,10), guias:state.guias.map(g=>clean(g.numGuia)), nomes:state.guias.map(g=>clean(g.nome).toUpperCase()), total});
+  save(); renderHistorico();
+  r.innerHTML = `<div class="alert ok"><strong>Arquivo gerado: ${nome}.${formato}</strong><br>
+    ${state.guias.length} guia(s) · total ${brl(total)} · hash <code>${hash}</code><br>
+    Agora envie esse arquivo no portal Orizon. Ele foi para a pasta de <b>Downloads</b>.</div>
+    ${avisos.length?`<div class="alert warn">${avisos.map(escHtml).join("<br>")}</div>`:""}
+    <div class="row" style="margin-top:12px"><button class="btn" id="novoLote" type="button">Começar o próximo lote (${Number(digits(state.lote))+1})</button>
+    <span style="color:var(--muted);font-size:14px">Se o portal recusar, corrija aqui e gere de novo com o mesmo número.</span></div>`;
+  $("novoLote").addEventListener("click", ()=>{
+    if(!confirm("Isso limpa as guias da tela e passa para o próximo lote. Continuar?")) return;
+    state.lote = String(Number(digits(state.lote))+1); state.seq = String(Number(digits(state.seq))+1);
+    state.guias = [{...DEFAULT_GUIA}];
+    $("l_lote").value = state.lote; $("l_seq").value = state.seq;
+    save(); renderGuias(); r.innerHTML = ""; window.scrollTo({top:0,behavior:"smooth"});
+  });
+}
+$("gerar").addEventListener("click", ()=>gerar("zip"));
+$("gerarXml").addEventListener("click", ()=>gerar("xml"));
+
+function renderHistorico(){
+  const h = [...state.historico].reverse();
+  $("historico").innerHTML = h.length ? `<table><thead><tr><th>Lote</th><th>Gerado em</th><th>Guias</th><th>Total</th></tr></thead><tbody>${
+    h.map(x=>`<tr><td>${escHtml(x.lote)}</td><td>${x.data.split("-").reverse().join("/")}</td><td>${x.guias.map((n,j)=>escHtml(n)+(x.nomes&&x.nomes[j]?" – "+escHtml(x.nomes[j]):"")).join("<br>")}</td><td>${brl(x.total)}</td></tr>`).join("")}</tbody></table>` : "<p>Nenhum lote ainda.</p>";
+}
+
+document.addEventListener("input", e=>{ const f=e.target.closest(".f.bad"); if(f){ f.classList.remove("bad"); const m=f.querySelector(".msg"); if(m) m.textContent=""; } });
+bindMedico(); renderGuias(); renderHistorico();
+</script>
+</body>
+</html>
