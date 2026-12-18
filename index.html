@@ -29,6 +29,7 @@
   .f{display:flex;flex-direction:column;gap:4px;grid-column:span 4}
   .f.s3{grid-column:span 3}.f.s6{grid-column:span 6}.f.s8{grid-column:span 8}.f.s12{grid-column:span 12}
   label{font-size:13px;font-weight:600;color:var(--muted)}
+  td span{display:block}
   label .opt{font-weight:400}
   input,select,textarea{font:inherit;color:inherit;padding:9px 11px;border:1px solid #c9d2dc;border-radius:8px;background:#fff;min-height:42px;width:100%}
   textarea{min-height:64px;resize:vertical}
@@ -64,7 +65,66 @@
   .medico-resumo{display:none;color:var(--muted);font-size:14px}
   .collapsed .medico-resumo{display:block}
   code{background:#eef2f5;padding:1px 5px;border-radius:4px;font-size:13px}
-  @media (max-width:700px){.f,.f.s3,.f.s6,.f.s8{grid-column:span 12}}
+
+  /* ===== Mapa da guia em papel ===== */
+  .mapa-wrap{margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;padding:10px 12px}
+  .mapa-wrap > summary{font-size:15px;padding:4px 0}
+  .mapa-legenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  .mapa-legenda span{display:inline-flex;align-items:center;gap:6px}
+  .mapa-legenda i{display:inline-block;width:18px;height:12px;border-radius:2px}
+  .folha{border:1px solid #c9d2dc;background:#fff;padding:8px 10px 12px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .mrow{display:flex;flex-wrap:wrap;gap:16px 8px;margin-top:16px}
+  .mtitle{flex:2 1 150px;font-weight:700;font-size:15px;align-self:center;letter-spacing:.3px}
+  .mtitle small{display:block;font-weight:400;font-size:11px;color:var(--muted);letter-spacing:0}
+  .box{position:relative;flex:1 1 110px;border:1.5px solid #b8c2cc;border-radius:4px;padding:12px 8px 6px;min-width:0;transition:box-shadow .2s}
+  .box.grow{flex:3 1 220px}
+  .box small{display:block;font-size:11px;color:#5d6b7a;line-height:1.2}
+  .box b{display:block;font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:13.5px;font-weight:600;overflow-wrap:anywhere;margin-top:2px}
+  .box.fill{border:2px solid #e02424;background:#fff5f5}
+  .box.fix{border-color:#7fb3c6;background:#f1f8fb}
+  .box.skip{border-style:dashed;opacity:.55}
+  .tag{position:absolute;top:-11px;left:6px;font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:3px;color:#fff;background:#e02424;white-space:nowrap;line-height:18px}
+  .barcode{display:block;height:12px;margin-top:4px;max-width:150px;background:repeating-linear-gradient(90deg,#333 0 2px,transparent 2px 4px,#333 4px 5px,transparent 5px 8px)}
+  .msec{font-size:11.5px;font-weight:700;color:#5d6b7a;background:#e9edf1;padding:3px 6px;margin-top:14px;border-radius:3px}
+  .box.hl{box-shadow:0 0 0 3px #f5b700,0 0 0 7px rgba(245,183,0,.25)}
+  .where{display:none;font-size:12.5px;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:5px 8px;margin-top:2px;line-height:1.35}
+  .f:focus-within .where{display:block}
+  @media (max-width:700px){ .folha{padding:6px 8px 10px} .box{flex-basis:96px} .box.grow{flex-basis:100%} .mtitle{flex-basis:100%} }
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0}
+  input[type=date]::-webkit-date-and-time-value{text-align:left}
+  .alert code{word-break:break-all}
+  .medico-resumo{word-break:break-word}
+  #historico{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  @media (max-width:700px){
+    .f,.f.s3,.f.s6,.f.s8{grid-column:span 12}
+    header{padding:16px 14px}
+    header h1{font-size:19px;line-height:1.25}
+    header p{font-size:12.5px}
+    main{padding:12px 10px 40px}
+    .steps{flex-direction:column;gap:6px;margin-bottom:12px}
+    .steps li{flex:none;padding:8px 10px}
+    section.card{padding:14px 12px;margin-bottom:12px}
+    section.card > h2{font-size:17px;flex-wrap:wrap}
+    .grid{gap:10px}
+    .guia{padding:12px 10px}
+    .guia-head .actions{width:100%}
+    .guia-head .actions button{flex:1}
+    input,select,textarea{font-size:16px;min-height:48px}
+    button{min-height:48px}
+    .row{flex-direction:column;align-items:stretch}
+    .row > button{width:100%}
+    .row > span{text-align:center}
+    .total{margin-left:0;text-align:center;padding:4px 0}
+    .btn-lg{width:100%}
+    .f.half{grid-column:span 6}
+    table{font-size:14px}
+    thead{display:none}
+    tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}
+    td{display:flex;gap:10px;border:0;padding:3px 2px}
+    td::before{content:attr(data-label);flex:0 0 78px;color:var(--muted);font-weight:600}
+    details summary{padding:6px 0}
+  }
 </style>
 </head>
 <body>
@@ -86,6 +146,7 @@
     <p class="hint">Preencha uma vez: ficam salvos só neste navegador, nada é enviado para a internet. <a href="#" id="toggleMedico">Editar</a></p>
     <p class="medico-resumo" id="medicoResumo"></p>
     <div class="grid">
+      <div class="f s12"><p class="hint" style="margin:0">Esses dados estão nos quadros <b>azuis</b> do mapa da seção 3 (campos 1, 9, 11 e 12 a 16 da guia).</p></div>
       <div class="f s8"><label for="m_nome">Nome do médico</label><input id="m_nome" maxlength="70"></div>
       <div class="f"><label for="m_ans">Registro ANS da operadora</label><input id="m_ans" maxlength="6" inputmode="numeric" placeholder="005711 = Bradesco"></div>
       <div class="f"><label for="m_codigo">Código do prestador na operadora</label><input id="m_codigo" maxlength="14"></div>
@@ -107,8 +168,8 @@
     <h2><span class="num">2</span> Lote</h2>
     <p class="hint">Na primeira vez, use o número seguinte ao último lote enviado no portal. Depois ele aumenta sozinho a cada lote novo.</p>
     <div class="grid">
-      <div class="f s3"><label for="l_lote">Número do lote</label><input id="l_lote" maxlength="12" inputmode="numeric"></div>
-      <div class="f s3"><label for="l_seq">Sequencial da transação</label><input id="l_seq" maxlength="12" inputmode="numeric"></div>
+      <div class="f s3 half"><label for="l_lote">Número do lote</label><input id="l_lote" maxlength="12" inputmode="numeric"></div>
+      <div class="f s3 half"><label for="l_seq">Sequencial da transação <span class="opt">(igual ao lote)</span></label><input id="l_seq" maxlength="12" inputmode="numeric"></div>
     </div>
   </section>
 
@@ -116,6 +177,65 @@
   <section class="card">
     <h2><span class="num">3</span> Guias de consulta</h2>
     <p class="hint">Copie os dados da guia em papel. Normalmente só mudam: nº da guia, nome, carteirinha, data e tipo de consulta. O resto já vem preenchido (consulta 10101012, R$ 140,00).</p>
+    <details class="mapa-wrap" id="mapa" open>
+      <summary>📍 Onde encontrar cada dado na guia em papel</summary>
+      <div class="mapa-legenda">
+        <span><i style="background:#fff5f5;border:2px solid #e02424"></i>Vermelho: <b>preencha</b> (muda em cada guia)</span>
+        <span><i style="background:#f1f8fb;border:1.5px solid #7fb3c6"></i>Azul: já salvo (igual em todas)</span>
+        <span><i style="border:1.5px dashed #b8c2cc"></i>Tracejado: pode ignorar</span>
+      </div>
+      <div class="folha" aria-label="Desenho da guia de consulta com os campos destacados">
+        <div class="mrow">
+          <div class="mtitle">GUIA DE CONSULTA<small>exemplo com dados fictícios</small></div>
+          <div class="box fill" data-c="2"><em class="tag">Nº da guia · canto superior direito</em><small>2 - Nº Guia no Prestador</small><b>1234567890</b><span class="barcode"></span></div>
+        </div>
+        <div class="mrow">
+          <div class="box fix" data-c="1"><small>1 - Registro ANS</small><b>005711</b></div>
+          <div class="box skip grow" data-c="3"><small>3 - Número da Guia Atribuído pela Operadora</small><b>&nbsp;</b></div>
+        </div>
+        <div class="msec">Dados do Beneficiário</div>
+        <div class="mrow">
+          <div class="box fill grow" data-c="4"><em class="tag">Carteirinha</em><small>4 - Número da Carteira</small><b>123456789012345</b></div>
+          <div class="box skip" data-c="5"><small>5 - Validade da Carteira</small><b>&nbsp;</b></div>
+          <div class="box fix" data-c="6"><small>6 - Atendimento a RN</small><b>N</b></div>
+        </div>
+        <div class="mrow">
+          <div class="box fill grow" data-c="7"><em class="tag">Nome do paciente</em><small>7 - Nome</small><b>MARIA EXEMPLO DA SILVA</b></div>
+        </div>
+        <div class="msec">Dados do Contratado</div>
+        <div class="mrow">
+          <div class="box fix" data-c="9"><small>9 - Código na Operadora</small><b>1234567</b></div>
+          <div class="box skip grow" data-c="10"><small>10 - Nome do Contratado</small><b>DR. FULANO EXEMPLO</b></div>
+          <div class="box fix" data-c="11"><small>11 - Código CNES</small><b>7654321</b></div>
+        </div>
+        <div class="mrow">
+          <div class="box fix grow" data-c="12"><small>12 - Nome do Profissional Executante</small><b>Dr. Fulano Exemplo</b></div>
+          <div class="box fix" data-c="13"><small>13 - Conselho</small><b>CRM</b></div>
+          <div class="box fix" data-c="14"><small>14 - Número no Conselho</small><b>12345</b></div>
+          <div class="box fix" data-c="15"><small>15 - UF</small><b>SP</b></div>
+          <div class="box fix" data-c="16"><small>16 - Código CBO</small><b>225151</b></div>
+        </div>
+        <div class="msec">Hipóteses Diagnósticas</div>
+        <div class="mrow">
+          <div class="box fix" data-c="17"><small>17 - Indicação de Acidente</small><b>9 - Não</b></div>
+          <div class="box skip" data-c="27"><small>27 - Cobertura Especial</small><b>&nbsp;</b></div>
+          <div class="box fix" data-c="28"><small>28 - Regime de Atendimento</small><b>01</b></div>
+          <div class="box skip" data-c="29"><small>29 - Saúde Ocupacional</small><b>&nbsp;</b></div>
+        </div>
+        <div class="msec">Dados do Atendimento / Procedimento Realizado</div>
+        <div class="mrow">
+          <div class="box fill" data-c="18"><em class="tag">Data</em><small>18 - Data do Atendimento</small><b>01/12/2026</b></div>
+          <div class="box fill" data-c="19"><em class="tag">Tipo</em><small>19 - Tipo de Consulta</small><b>[1] Primeira</b></div>
+          <div class="box fix" data-c="20"><small>20 - Tabela</small><b>22</b></div>
+          <div class="box fix" data-c="21"><small>21 - Código do Procedimento</small><b>10101012</b></div>
+          <div class="box fix" data-c="22"><small>22 - Valor (escrito à mão)</small><b>140,00</b></div>
+        </div>
+        <div class="mrow">
+          <div class="box fix grow" data-c="23"><small>23 - Observação / Justificativa</small><b>CONSULTA CONSULTORIO (HORARIO NORMAL OU PRE ESTAB)</b></div>
+        </div>
+      </div>
+      <p class="hint" style="margin:10px 0 0">Dica: ao clicar num campo do formulário, o quadro correspondente acende em amarelo aqui e aparece embaixo do campo onde ele fica na guia.</p>
+    </details>
     <div id="guias"></div>
     <div class="row">
       <button class="btn-ghost" id="addGuia" type="button">+ Adicionar outra guia</button>
@@ -362,7 +482,7 @@ function bindMedico(){
   });
   $("toggleMedico").addEventListener("click",e=>{e.preventDefault(); state.medicoAberto=!state.medicoAberto; save(); renderMedico();});
   $("l_lote").value = state.lote; $("l_seq").value = state.seq;
-  $("l_lote").addEventListener("input",e=>{state.lote=e.target.value; save();});
+  $("l_lote").addEventListener("input",e=>{ if(digits(state.seq)===digits(state.lote)){ state.seq=e.target.value; $("l_seq").value=state.seq; } state.lote=e.target.value; save();});
   $("l_seq").addEventListener("input",e=>{state.seq=e.target.value; save();});
   renderMedico();
 }
@@ -382,8 +502,8 @@ function guiaHTML(g,i){
       <div class="f"><label for="${id("carteira")}">Nº da carteirinha <span class="opt">(campo 4)</span></label><input id="${id("carteira")}" data-f="carteira" maxlength="20" value="${v("carteira")}"></div>
       <div class="f"><label for="${id("data")}">Data do atendimento <span class="opt">(campo 18)</span></label><input type="date" id="${id("data")}" data-f="data" value="${v("data")}"></div>
       <div class="f"><label for="${id("tipoConsulta")}">Tipo de consulta <span class="opt">(campo 19)</span></label><select id="${id("tipoConsulta")}" data-f="tipoConsulta">${sel([["1","1 - Primeira consulta"],["2","2 - Seguimento (retorno)"],["3","3 - Pré-natal"],["4","4 - Por encaminhamento"]],g.tipoConsulta)}</select></div>
-      <div class="f"><label for="${id("codProc")}">Código do procedimento <span class="opt">(campo 21)</span></label><input id="${id("codProc")}" data-f="codProc" maxlength="10" inputmode="numeric" value="${v("codProc")}"></div>
-      <div class="f"><label for="${id("valor")}">Valor R$ <span class="opt">(campo 22)</span></label><input id="${id("valor")}" data-f="valor" inputmode="decimal" placeholder="140,00" value="${v("valor")}"></div>
+      <div class="f half"><label for="${id("codProc")}">Código do procedimento <span class="opt">(campo 21)</span></label><input id="${id("codProc")}" data-f="codProc" maxlength="10" inputmode="numeric" value="${v("codProc")}"></div>
+      <div class="f half"><label for="${id("valor")}">Valor R$ <span class="opt">(campo 22)</span></label><input id="${id("valor")}" data-f="valor" inputmode="decimal" placeholder="140,00" value="${v("valor")}"></div>
       <div class="f s12"><details><summary>Mais opções (só se a guia em papel for diferente do padrão)</summary>
         <div class="grid" style="margin-top:10px">
           <div class="f"><label for="${id("numGuiaOp")}">Nº guia da operadora <span class="opt">(campo 3, opcional)</span></label><input id="${id("numGuiaOp")}" data-f="numGuiaOp" maxlength="20" value="${v("numGuiaOp")}"></div>
@@ -397,7 +517,7 @@ function guiaHTML(g,i){
     </div></div>`;
 }
 function renderGuias(){
-  $("guias").innerHTML = state.guias.map(guiaHTML).join("");
+  $("guias").innerHTML = state.guias.map(guiaHTML).join(""); if(typeof addOnde==="function") addOnde($("guias"));
   atualizarTotal();
 }
 function atualizarTotal(){
@@ -463,11 +583,50 @@ $("gerarXml").addEventListener("click", ()=>gerar("xml"));
 function renderHistorico(){
   const h = [...state.historico].reverse();
   $("historico").innerHTML = h.length ? `<table><thead><tr><th>Lote</th><th>Gerado em</th><th>Guias</th><th>Total</th></tr></thead><tbody>${
-    h.map(x=>`<tr><td>${escHtml(x.lote)}</td><td>${x.data.split("-").reverse().join("/")}</td><td>${x.guias.map((n,j)=>escHtml(n)+(x.nomes&&x.nomes[j]?" – "+escHtml(x.nomes[j]):"")).join("<br>")}</td><td>${brl(x.total)}</td></tr>`).join("")}</tbody></table>` : "<p>Nenhum lote ainda.</p>";
+    h.map(x=>`<tr><td data-label="Lote">${escHtml(x.lote)}</td><td data-label="Gerado em">${x.data.split("-").reverse().join("/")}</td><td data-label="Guias">${x.guias.map((n,j)=>escHtml(n)+(x.nomes&&x.nomes[j]?" – "+escHtml(x.nomes[j]):"")).join("<br>")}</td><td data-label="Total">${brl(x.total)}</td></tr>`).join("")}</tbody></table>` : "<p>Nenhum lote ainda.</p>";
 }
 
 document.addEventListener("input", e=>{ const f=e.target.closest(".f.bad"); if(f){ f.classList.remove("bad"); const m=f.querySelector(".msg"); if(m) m.textContent=""; } });
-bindMedico(); renderGuias(); renderHistorico();
+
+/* ===================== Onde fica cada campo na guia ===================== */
+const ONDE = {
+  m_ans:[1,"Campo 1 · primeiro quadro da guia, “Registro ANS” (Bradesco = 005711)"],
+  m_codigo:[9,"Campo 9 · “Código na Operadora”, em Dados do Contratado"],
+  m_cnes:[11,"Campo 11 · “Código CNES”, canto direito de Dados do Contratado"],
+  m_nome:[12,"Campo 12 · “Nome do Profissional Executante”"],
+  m_conselho:[13,"Campo 13 · “Conselho Profissional” (CRM)"],
+  m_crm:[14,"Campo 14 · “Número no Conselho”"],
+  m_uf:[15,"Campo 15 · “UF”, ao lado do número do conselho"],
+  m_cbo:[16,"Campo 16 · “Código CBO”, último quadro da linha do médico"],
+  numGuia:[2,"Campo 2 · canto superior direito, “Nº Guia no Prestador”, acima do código de barras"],
+  nome:[7,"Campo 7 · “Nome”, logo abaixo da carteirinha"],
+  carteira:[4,"Campo 4 · “Número da Carteira”, primeira linha de Dados do Beneficiário"],
+  data:[18,"Campo 18 · “Data do Atendimento”, início de Dados do Atendimento"],
+  tipoConsulta:[19,"Campo 19 · número marcado no quadradinho (1 = primeira, 2 = seguimento)"],
+  codProc:[21,"Campo 21 · “Código do Procedimento” (normalmente 10101012)"],
+  valor:[22,"Campo 22 · “Valor do Procedimento”, geralmente escrito à mão"],
+  numGuiaOp:[3,"Campo 3 · ao lado do Registro ANS; quase sempre vem vazio"],
+  rn:[6,"Campo 6 · “Atendimento a RN” (N = não)"],
+  acidente:[17,"Campo 17 · “Indicação de Acidente” (9 = não)"],
+  cobEsp:[27,"Campo 27 · “Indicador de Cobertura Especial”; normalmente vazio"],
+  regime:[28,"Campo 28 · “Regime de Atendimento” (01 = ambulatorial)"],
+  tabela:[20,"Campo 20 · “Tabela” (22)"],
+  obs:[23,"Campo 23 · “Observação / Justificativa”"]
+};
+function ondeDe(el){ return ONDE[el.id] || ONDE[el.dataset.f]; }
+function addOnde(root){
+  root.querySelectorAll("input,select,textarea").forEach(el=>{
+    const o = ondeDe(el); const f = el.closest(".f");
+    if(!o || !f || f.querySelector(".where")) return;
+    const d = document.createElement("div"); d.className = "where"; d.textContent = "📍 " + o[1]; f.appendChild(d);
+  });
+}
+document.addEventListener("focusin", e=>{
+  document.querySelectorAll(".box.hl").forEach(b=>b.classList.remove("hl"));
+  const o = e.target.matches && e.target.matches("input,select,textarea") ? ondeDe(e.target) : null;
+  if(o){ const b = document.querySelector(`.box[data-c="${o[0]}"]`); if(b) b.classList.add("hl"); }
+});
+bindMedico(); renderGuias(); renderHistorico(); addOnde(document.getElementById("secMedico"));
 </script>
 </body>
 </html>
